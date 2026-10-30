@@ -21,6 +21,10 @@ Assets = {
     Asset("ATLAS", "images/skilltree/icon-chilly.xml"),
     Asset("IMAGE", "images/skilltree/icon-survival.tex"),
     Asset("ATLAS", "images/skilltree/icon-survival.xml"),
+    Asset("IMAGE", "images/skilltree/wilson_scientist.tex"),
+    Asset("ATLAS", "images/skilltree/wilson_scientist.xml"),
+    Asset("IMAGE", "images/skilltree/wilson_survivalist.tex"),
+    Asset("ATLAS", "images/skilltree/wilson_survivalist.xml"),
     Asset("IMAGE", "images/skilltree/shadow_pouch_wilson.tex"),
     Asset("ATLAS", "images/skilltree/shadow_pouch_wilson.xml"),
     Asset("IMAGE", "images/skilltree/lunar_pouch_wilson.tex"),
@@ -57,21 +61,40 @@ if EQUIPSLOTS.BEARD == nil then
     EQUIPSLOTS.BEARD = "beard"
 end
 ----------------------------------------------------------------------------------
--- Light
+-- Alignment tuning
+GLOBAL.TUNING.SKILLS.WILSON = GLOBAL.TUNING.SKILLS.WILSON or {}
+GLOBAL.TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD    = 3
+GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE   = 0.10
+GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY = -10
+GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS   = 25
+
+-- Inclination meter strings
+STRINGS.SKILLTREE.PANELS.INCLINATION                          = ""
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE       = "Research Balance"
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC        =
+    "Skills in the Alchemy tree lean Wilson toward Scientific mastery. " ..
+    "Skills in the Light, Beard, and Survival trees lean him toward Survival expertise."
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_TITLE   = "Scientist"
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_DESC    =
+    "Wilson's scientific rigor pays off! When crafting inventory items, " ..
+    "there is a 10% chance to produce a free duplicate. " ..
+    "This costs 10 Sanity and does not apply to Transmutations."
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_TITLE = "Survivalist"
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC  =
+    "Wilson's survival expertise grows! " ..
+    "Maximum Health, Hunger, and Sanity are each increased by 25."
+
 STRINGS.SKILLTREE.PANELS.LIGHT                       = "LIGHT"
 
-STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE        = "Torch Longevity"
-STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC         = "Wilson's torches burn 150% longer."
--- Rate modifier 0.4 = burns at 40% speed = 2.5x duration = 150% longer
-GLOBAL.TUNING.SKILLS.WILSON_TORCH_3                  = 0.4
-STRINGS.SKILLTREE.WILSON.WILSON_TORCH_6_TITLE        = "Torch Range"
-STRINGS.SKILLTREE.WILSON.WILSON_TORCH_6_DESC         = "Wilson's torches emit a greatly expanded light radius."
+STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE        = "Torch Specialist"
+STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC         = "Wilson's torches burn 100% longer and emit a greatly expanded light radius."
+-- Rate modifier 0.5 = burns at 50% speed = 2x duration = 100% longer
+GLOBAL.TUNING.SKILLS.WILSON_TORCH_3                  = 0.5
 
-STRINGS.SKILLTREE.WILSON.WILSON_TORCH_1_LOCK_DESC    = "Unlock at least 1 Light skill to access this."
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC         =
 "Uses a scientifically formulated trajectory to always land right side up. Due to unknown reasons, Torches last twice as long when on the ground."
 
-STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_LOCK_2_DESC    = "Unlock at least 2 Light skills to access these."
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_LOCK_2_DESC    = "Unlock at least 1 Light skill to access these."
 STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_TITLE = "Efficient Illumination"
 STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_DESC  = "Light tab recipes cost 50% fewer resources."
 STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_TITLE   = "Masterful Refueling"
@@ -94,10 +117,11 @@ local function SetBuilderSkill(recname, skill)
 end
 local function DisableRecipe(recname)
     SetBuilderSkill(recname, DISABLED_SKILL)
-    local filter = GLOBAL.CRAFTING_FILTERS.CHARACTER.recipes
-    for i = #filter, 1, -1 do
-        if filter[i] == recname then table.remove(filter, i) end
-    end
+    -- Removes from CRAFTING_FILTERS.CHARACTER.recipes AND rebuilds default_sort_values
+    -- (table.invert of the array). Doing the array removal by hand and skipping that
+    -- rebuild is what caused recipes re-registered under the same name, and any recipe
+    -- added afterward, to get scrambled/colliding sort positions in the crafting menu.
+    RemoveRecipeFromFilter(recname, "CHARACTER")
 end
 local function AddTransmute(name, ingredients, builder_skill, product, image)
     AddRecipe2(name, ingredients, GLOBAL.TECH.NONE, {
@@ -107,10 +131,6 @@ local function AddTransmute(name, ingredients, builder_skill, product, image)
         description   = name,
     }, { "CHARACTER" })
 end
-
-local REVERT_ALCHEMY = GetModConfigData("revert_alchemy")
-
-if not REVERT_ALCHEMY then
 
 -- Disabled vanilla transmute recipes not used in this mod
 DisableRecipe("transmute_purplegem")
@@ -166,9 +186,6 @@ DisableRecipe("transmute_nitre")
 DisableRecipe("transmute_marble")
 AddTransmute("transmute_nitre",  { Ingredient("goldnugget", 2) }, "wilson_alchemy_3", "nitre")
 AddTransmute("transmute_marble", { Ingredient("cutstone", 1) },   "wilson_alchemy_3", "marble")
-local _cf = GLOBAL.CRAFTING_FILTERS.CHARACTER.recipes
-table.insert(_cf, "transmute_nitre")
-table.insert(_cf, "transmute_marble")
 AddTransmute("transmute_manrabbit_tail", { Ingredient("carrot", 2) }, "wilson_alchemy_3", "manrabbit_tail")
 
 -- Transmute Rare II (alchemy_7)
@@ -202,9 +219,6 @@ AddRecipe2("transmute_smallmeat", { Ingredient("meat", 1) }, GLOBAL.TECH.NONE, {
     builder_skill = "wilson_alchemy_4",
     description   = "transmute_smallmeat",
 }, { "CHARACTER" })
-local _cf2 = GLOBAL.CRAFTING_FILTERS.CHARACTER.recipes
-table.insert(_cf2, "transmute_meat")
-table.insert(_cf2, "transmute_smallmeat")
 AddTransmute("transmute_drumstick", { Ingredient("froglegs", 2) }, "wilson_alchemy_4", "drumstick")
 
 -- Transmute Icky II (alchemy_9)
@@ -276,13 +290,24 @@ AddRecipe2("transmute_goose_feather_from_malbatross",
         description   = "transmute_goose_feather_from_malbatross",
     }, { "CHARACTER" })
 
-end -- REVERT_ALCHEMY
 
 -- Allegiance transmutes (skill-gated by shadow / lunar allegiance)
 STRINGS.RECIPE_DESC.TRANSMUTE_HORRORFUEL_FROM_NIGHTMAREFUEL    = "Transmute Nightmare Fuel into Pure Horror."
 STRINGS.RECIPE_DESC.TRANSMUTE_MOONGLASS_CHARGED_FROM_MOONGLASS = "Transmute Moon Shards into Infused Moon Shards."
-SetIngredients("transmute_dreadstone", { Ingredient("horrorfuel", 2) })
-SetIngredients("transmute_purebrilliance", { Ingredient("moonglass_charged", 2) })
+-- Recreated (not SetIngredients) to fix crafting-menu order — see CLAUDE.md.
+DisableRecipe("transmute_horrorfuel")
+DisableRecipe("transmute_dreadstone")
+DisableRecipe("transmute_purebrilliance")
+AddRecipe2("transmute_horrorfuel", { Ingredient("dreadstone", 1) }, GLOBAL.TECH.NONE, {
+    product       = "horrorfuel",
+    numtogive     = 2,
+    image         = "horrorfuel.tex",
+    builder_skill = "wilson_allegiance_shadow",
+    description   = "transmute_horrorfuel",
+}, { "CHARACTER" })
+AddTransmute("transmute_dreadstone", { Ingredient("horrorfuel", 2) }, "wilson_allegiance_shadow", "dreadstone")
+AddTransmute("transmute_purebrilliance", { Ingredient("moonglass_charged", 2) }, "wilson_allegiance_lunar",
+    "purebrilliance")
 AddTransmute("transmute_horrorfuel_from_nightmarefuel",
     { Ingredient("nightmarefuel", 8) }, "wilson_allegiance_shadow", "horrorfuel")
 AddTransmute("transmute_moonglass_charged_from_moonglass",
@@ -303,12 +328,33 @@ STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC      =
 -- Lunar Pouch skill strings
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE      = "Lunar Pouch"
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC       =
-"Craft a Lunar Pouch with 8 slots. Food spoils 50% slower and the pouch grants +2 sanity per minute while worn."
+"Craft a Lunar Pouch with 10 slots. Food spoils 50% slower and the pouch grants +2 sanity per minute while worn."
 
 -- Register container widget params so the client replica can find them by prefab name
 local containers                                       = GLOBAL.require("containers")
 containers.params["shadow_pouch"]                      = containers.params["piggyback"]
-containers.params["lunar_pouch"]                       = containers.params["backpack"]
+
+-- Lunar Pouch: 10 slots. There's no vanilla "2x5" pack background, so reuse
+-- Piggyback's taller 2x6 frame and only populate its first 5 rows (10 slots) —
+-- the bottom row's background outline stays decorative/unused.
+local lunar_pouch_params =
+{
+    widget =
+    {
+        slotpos   = {},
+        animbank  = containers.params.piggyback.widget.animbank,
+        animbuild = containers.params.piggyback.widget.animbuild,
+        pos       = containers.params.piggyback.widget.pos,
+    },
+    issidewidget = containers.params.piggyback.issidewidget,
+    type         = containers.params.piggyback.type,
+    openlimit    = containers.params.piggyback.openlimit,
+}
+for y = 0, 4 do
+    table.insert(lunar_pouch_params.widget.slotpos, GLOBAL.Vector3(-162, -75 * y + 170, 0))
+    table.insert(lunar_pouch_params.widget.slotpos, GLOBAL.Vector3(-162 + 75, -75 * y + 170, 0))
+end
+containers.params["lunar_pouch"] = lunar_pouch_params
 
 -- Shadow Pouch item
 GLOBAL.STRINGS.NAMES.SHADOW_POUCH                      = "Shadow Pouch"
@@ -420,6 +466,8 @@ local function WilsonLightRefuelBonus(inst, item, target)
 end
 
 -- Torch Throw: double launch distance and halve burn rate when thrown (causes a fun unintended side effect)
+-- Torch Specialist: apply expanded radius (TUNING.SKILLS.WILSON_TORCH_6 value) when wilson_torch_3 is active,
+-- since we only use one skill node but want both vanilla effects.
 AddPrefabPostInit("torch", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
@@ -443,6 +491,38 @@ AddPrefabPostInit("torch", function(inst)
         if has_skill and inst.components.fueled then
             inst.components.fueled.rate_modifiers:SetModifier(inst, 0.5, "wilson_torch_7")
         end
+
+        -- Apply expanded radius for Torch Specialist (IgniteTossed already ran, override brightness now)
+        local stu = attacker and attacker.components.skilltreeupdater
+        if stu and stu:IsActivated("wilson_torch_3") and inst.fires then
+            for _, fx in ipairs(inst.fires) do
+                fx:SetLightRange(GLOBAL.TUNING.SKILLS.WILSON_TORCH_6)
+            end
+        end
+    end
+
+    local function ApplyTorch3Radius(owner)
+        if owner
+            and owner.components.skilltreeupdater
+            and owner.components.skilltreeupdater:IsActivated("wilson_torch_3")
+            and inst.fires then
+            for _, fx in ipairs(inst.fires) do
+                fx:SetLightRange(GLOBAL.TUNING.SKILLS.WILSON_TORCH_6)
+            end
+        end
+    end
+
+    -- On equip: vanilla RefreshAttunedSkills fires first (sets brightness to 1 since torch_6
+    -- isn't a skill node), then "equipped" fires and we override to torch_6 radius value.
+    inst:ListenForEvent("equipped", function(inst, data)
+        ApplyTorch3Radius(data.owner)
+    end)
+
+    -- On skill change: wrap the vanilla refresh callback to also apply our radius.
+    local orig_refresh = inst._onskillrefresh
+    inst._onskillrefresh = function(owner)
+        orig_refresh(owner)
+        ApplyTorch3Radius(owner)
     end
 end)
 
@@ -581,6 +661,10 @@ local function RefreshChillyTags(beardsack)
     end
 end
 
+-- On rejoin the sack is equipped during inventory load, before skills are activated,
+-- and skills then activate with fromload=true. These vanilla events fire on that path too.
+local CHILLY_REFRESH_EVENTS = { "ms_skilltreeinitialized", "onactivateskill_server", "ondeactivateskill_server" }
+
 local function BeardSackPostInit(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
@@ -589,13 +673,17 @@ local function BeardSackPostInit(inst)
         if data and data.owner then
             inst._chilly_owner   = data.owner
             inst._chilly_watcher = function() RefreshChillyTags(inst) end
-            data.owner:ListenForEvent("wilson_beard_skill_changed", inst._chilly_watcher)
+            for _, ev in ipairs(CHILLY_REFRESH_EVENTS) do
+                inst:ListenForEvent(ev, inst._chilly_watcher, data.owner)
+            end
         end
     end)
 
     inst:ListenForEvent("unequipped", function(inst, data)
         if inst._chilly_owner and inst._chilly_watcher then
-            inst._chilly_owner:RemoveEventCallback("wilson_beard_skill_changed", inst._chilly_watcher)
+            for _, ev in ipairs(CHILLY_REFRESH_EVENTS) do
+                inst:RemoveEventCallback(ev, inst._chilly_watcher, inst._chilly_owner)
+            end
             inst._chilly_owner   = nil
             inst._chilly_watcher = nil
         end
@@ -608,10 +696,94 @@ AddPrefabPostInit("beard_sack_2", BeardSackPostInit)
 AddPrefabPostInit("beard_sack_3", BeardSackPostInit)
 
 ----------------------------------------------------------------------------------
+-- Alignment: Scientist / Survivalist
+----------------------------------------------------------------------------------
+local function WilsonGetScientistScore(inst)
+    return inst.components.skilltreeupdater:CountSkillTag("scientist") * 1.5
+end
+
+local function WilsonGetSurvivalistScore(inst)
+    return inst.components.skilltreeupdater:CountSkillTag("survivalist")
+end
+
+local function WilsonGetInclination(inst)
+    local sci  = WilsonGetScientistScore(inst)
+    local sur  = WilsonGetSurvivalistScore(inst)
+    local diff = sci - sur
+    local stu  = inst.components.skilltreeupdater
+    local affinitytype = stu and (
+        stu:IsActivated("wilson_allegiance_shadow") and "shadow" or
+        stu:IsActivated("wilson_allegiance_lunar")  and "lunar"  or nil
+    )
+    if affinitytype then
+        if diff < 0 then diff = diff - 1
+        elseif diff > 0 then diff = diff + 1 end
+    end
+    if math.abs(diff) >= GLOBAL.TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD then
+        return diff > 0 and "scientist" or "survivalist"
+    end
+    return nil
+end
+
+local function WilsonApplySurvivalistBonus(inst, on)
+    if on == (inst._wilson_survivalist_applied == true) then return end
+    inst._wilson_survivalist_applied = on
+    local bonus = GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS
+    local sign  = on and 1 or -1
+    if inst.components.health then
+        inst.components.health:SetMaxHealth(inst.components.health.maxhealth + sign * bonus)
+    end
+    if inst.components.hunger then
+        inst.components.hunger.max = inst.components.hunger.max + sign * bonus
+    end
+    if inst.components.sanity then
+        inst.components.sanity.max = inst.components.sanity.max + sign * bonus
+    end
+end
+
+local function WilsonApplyScientistBonus(inst, on)
+    if on == (inst._wilson_scientist_applied == true) then return end
+    inst._wilson_scientist_applied = on
+    if on then
+        inst:ListenForEvent("builditem", inst._wilson_builditem_fn)
+    else
+        inst:RemoveEventCallback("builditem", inst._wilson_builditem_fn)
+    end
+end
+
+local function WilsonRecalculateAlignment(inst)
+    if not inst.components.skilltreeupdater then return end
+    local new = WilsonGetInclination(inst)
+    if new == inst._wilson_alignment then return end
+    inst._wilson_alignment = new
+    WilsonApplyScientistBonus(inst,   new == "scientist")
+    WilsonApplySurvivalistBonus(inst, new == "survivalist")
+end
+
+----------------------------------------------------------------------------------
 -- Wilson PostInit
 ----------------------------------------------------------------------------------
 AddPrefabPostInit("wilson", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
+
+    -- Alignment state
+    inst._wilson_alignment           = nil
+    inst._wilson_scientist_applied   = false
+    inst._wilson_survivalist_applied = false
+    inst._wilson_builditem_fn = function(inst, data)
+        if not data or not data.recipe or not data.item then return end
+        -- Exclude transmutations (all transmute recipe names start with "transmute_")
+        if type(data.recipe.name) == "string" and data.recipe.name:find("^transmute_") then return end
+        if math.random() < GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE then
+            local copy = GLOBAL.SpawnPrefab(data.item.prefab, data.item.skinname, data.item.skin_id)
+            if copy then inst.components.inventory:GiveItem(copy) end
+            inst.components.sanity:DoDelta(GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY)
+        end
+    end
+
+    inst:ListenForEvent("onactivateskill_server",   function() WilsonRecalculateAlignment(inst) end)
+    inst:ListenForEvent("ondeactivateskill_server", function() WilsonRecalculateAlignment(inst) end)
+    inst:ListenForEvent("ms_skilltreeinitialized",  function() WilsonRecalculateAlignment(inst) end)
 
     -- Shaved sanity bonus + protection refresh
     inst:ListenForEvent("shaved", function(inst)
@@ -738,7 +910,7 @@ end)
 ----------------------------------------------------------------------------------
 local SkillTreeDefs   = require("prefabs/skilltree_defs")
 local BuildSkillsData = require("prefabs/skilltree_wilson_rework")
-local data            = BuildSkillsData(SkillTreeDefs.FN, REVERT_ALCHEMY)
+local data            = BuildSkillsData(SkillTreeDefs.FN)
 SkillTreeDefs.CreateSkillTreeFor("wilson", data.SKILLS)
 SkillTreeDefs.SKILLTREE_ORDERS["wilson"] = data.ORDERS
 

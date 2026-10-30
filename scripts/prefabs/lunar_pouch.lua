@@ -1,5 +1,5 @@
 -- Item details:
--- Better backpack with 8 slots, not flammable, food spoils 50 % slower, user gains 2 sanity per minute
+-- Better backpack with 10 slots, not flammable, food spoils 50 % slower, user gains 2 sanity per minute
 
 local assets = {
     Asset("ATLAS", "images/lunar_pouch.xml"),
@@ -66,8 +66,8 @@ local function SetLunarPouch()
 
     inst.components.container.canbeopened = true
 
-    -- Reusing Backpack's 8 slots to make it work
-    inst.components.container:WidgetSetup("backpack")
+    -- Custom 10-slot layout registered in modmain.lua (containers.params.lunar_pouch)
+    inst.components.container:WidgetSetup("lunar_pouch")
 
     return inst
 end

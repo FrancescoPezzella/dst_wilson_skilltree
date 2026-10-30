@@ -1,3 +1,84 @@
+-- Balance meter constants — match wortox_balance anim proportions (reusing that bank)
+local MIN_GAP             = 20
+local HAND_BAR_LENGTH     = 182 - MIN_GAP * 2
+local HAND_BAR_HEIGHT     = 20
+local HAND_BAR_ANGLE_RAW  = math.atan2(HAND_BAR_HEIGHT, HAND_BAR_LENGTH)
+local HAND_BAR_ANGLE_Y    = math.sin(HAND_BAR_ANGLE_RAW)
+
+local function UpdateToken(token, diff, instant, nice, MAX_TOKENS, affinitytype)
+    if not nice then diff = -diff end
+
+    local tokenstate = diff > MAX_TOKENS and token.tokenindex == MAX_TOKENS and "overcharged"
+                    or diff >= token.tokenindex and "on"
+                    or "off"
+    if affinitytype and token.tokenindex == 1 then
+        tokenstate = affinitytype
+        if affinitytype == "lunar" then
+            local OFF = 0.1
+            token:GetAnimState():SetAddColour(OFF, OFF, OFF, 0)
+            token:GetAnimState():SetMultColour(1, 1, 1, 1)
+        else
+            local M = 0.6
+            token:GetAnimState():SetAddColour(0, 0, 0, 0)
+            token:GetAnimState():SetMultColour(M, M, M, 1)
+        end
+        token.bar:Hide()
+    else
+        token:GetAnimState():SetAddColour(0, 0, 0, 0)
+        token:GetAnimState():SetMultColour(1, 1, 1, 1)
+        token.bar:Show()
+    end
+
+    if instant then token.tokenstate = tokenstate end
+
+    if token.tokenstate ~= tokenstate then
+        if tokenstate == "lunar" then
+            if token:GetAnimState():IsCurrentAnimation("token_to_on") or token:GetAnimState():IsCurrentAnimation("token_on") then
+                token:GetAnimState():PlayAnimation("token_lunar")
+            else
+                token:GetAnimState():PlayAnimation("token_to_lunar")
+                token:GetAnimState():PushAnimation("token_lunar")
+            end
+        elseif tokenstate == "shadow" then
+            if token:GetAnimState():IsCurrentAnimation("token_to_on") or token:GetAnimState():IsCurrentAnimation("token_on") then
+                token:GetAnimState():PlayAnimation("token_shadow")
+            else
+                token:GetAnimState():PlayAnimation("token_to_shadow")
+                token:GetAnimState():PushAnimation("token_shadow")
+            end
+        elseif tokenstate == "overcharged" then
+            token:GetAnimState():PlayAnimation("token_on_to_glow")
+            token:GetAnimState():PushAnimation("token_glow")
+        elseif tokenstate == "on" then
+            if token:GetAnimState():IsCurrentAnimation("token_on_to_glow") or token:GetAnimState():IsCurrentAnimation("token_glow") then
+                token:GetAnimState():PlayAnimation("token_glow_to_on")
+                token:GetAnimState():PushAnimation("token_on")
+            else
+                token:GetAnimState():PlayAnimation("token_to_on")
+                token:GetAnimState():PushAnimation("token_on")
+                token.bar:GetAnimState():PlayAnimation(nice and "swish_toleft" or "swish_toright")
+            end
+        else
+            token:GetAnimState():PlayAnimation("token_to_off")
+            token:GetAnimState():PushAnimation("token_off")
+            token.bar:GetAnimState():PlayAnimation(nice and "swish_toright" or "swish_toleft")
+        end
+        token.tokenstate = tokenstate
+    else
+        if tokenstate == "lunar" then
+            token:GetAnimState():PlayAnimation("token_lunar")
+        elseif tokenstate == "shadow" then
+            token:GetAnimState():PlayAnimation("token_shadow")
+        elseif tokenstate == "overcharged" then
+            token:GetAnimState():PlayAnimation("token_glow")
+        elseif tokenstate == "on" then
+            token:GetAnimState():PlayAnimation("token_on")
+        else
+            token:GetAnimState():PlayAnimation("token_off")
+        end
+    end
+end
+
 local function CustomIcon(tex_name)
     local atlas = "images/skilltree/" .. tex_name .. ".xml"
     local tex   = tex_name .. ".tex"
@@ -35,71 +116,70 @@ end
 
 local ORDERS =
 {
-    { "light",      { -190, 176 + 30 } },
-    { "alchemy",    { -62, 176 + 30 } },
-    { "beard",      { 85, 176 + 30 } },
-    { "survival",   { 85, 24 + 30 } },
-    { "allegiance", { 204, 176 + 30 } },
+    { "inclination", { 0, 235 } },
+    { "light",      { -48, 160 } },
+    { "alchemy",    { -180, 175 } },
+    { "beard",      { 85, 160 } },
+    -- { "survival",   { 85, 32 } },
+    { "allegiance", { 204, 175 } },
 }
 
-local function BuildSkillsData(SkillTreeFns, revert_alchemy)
+local function BuildSkillsData(SkillTreeFns)
+    local CUSTOM_FUNCTIONS = {
+        GetScientistScore = function(prefab, activatedskills)
+            return SkillTreeFns.CountTags(prefab, "scientist", activatedskills) * 1.5
+        end,
+        GetSurvivalistScore = function(prefab, activatedskills)
+            return SkillTreeFns.CountTags(prefab, "survivalist", activatedskills)
+        end,
+        CalculateInclination = function(scientist, survivalist, affinitytype)
+            local diff = scientist - survivalist
+            if affinitytype then
+                if diff < 0 then diff = diff - 1
+                elseif diff > 0 then diff = diff + 1 end
+            end
+            if math.abs(diff) >= TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD then
+                return diff > 0 and "scientist" or "survivalist"
+            end
+            return nil
+        end,
+    }
+
     local skills =
     {
         --------------------------------------------------------------------------
         -- LIGHT (renamed from TORCH)
-        -- 50% longer torch burn time
+        -- Combined: 100% longer burn time + greatly expanded radius
         wilson_torch_3 = {
             title = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE,
             desc  = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC,
             icon  = "wilson_torch_time_3",
-            pos   = { -214 + 6, 176 },
+            pos   = { -67, 130 },
             group = "light",
-            tags  = { "light", "light1" },
+            tags  = { "light", "light1", "survivalist" },
             root  = true,
         },
 
-        -- 4x torch light radius
-        wilson_torch_6 = {
-            title        = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_6_TITLE,
-            desc         = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_6_DESC,
-            icon         = "wilson_torch_brightness_3",
-            pos          = { -214 + 38 + 6, 176 },
+        -- Throw torch
+        wilson_torch_7 = {
+            title        = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_TITLE,
+            desc         = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC,
+            icon         = "wilson_torch_throw",
+            pos          = { -29, 130 },
             group        = "light",
-            tags         = { "light", "light1" },
+            tags         = { "light", "light1", "survivalist" },
             root         = true,
             defaultfocus = true,
         },
 
-        wilson_torch_lock_1 = {
-            desc      = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_1_LOCK_DESC,
-            pos       = { -214 + 18 + 6, 138 },
+        wilson_light_lock_2 = {
+            desc      = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_LOCK_2_DESC,
+            pos       = { -48, 92 },
             group     = "light",
             tags      = { "light", "lock" },
             root      = true,
             lock_open = function(prefabname, activatedskills, readonly)
                 return SkillTreeFns.CountTags(prefabname, "light1", activatedskills) >= 1
-            end,
-            connects  = { "wilson_torch_7" },
-        },
-
-        -- Throw torch
-        wilson_torch_7 = {
-            title = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_TITLE,
-            desc  = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC,
-            icon  = "wilson_torch_throw",
-            pos   = { -214 + 18 + 6, 100 },
-            group = "light",
-            tags  = { "light", "light1" },
-        },
-
-        wilson_light_lock_2 = {
-            desc      = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_LOCK_2_DESC,
-            pos       = { -214 + 18 + 6, 62 },
-            group     = "light",
-            tags      = { "light", "lock" },
-            root      = true,
-            lock_open = function(prefabname, activatedskills, readonly)
-                return SkillTreeFns.CountTags(prefabname, "light1", activatedskills) >= 2
             end,
             connects  = { "wilson_light_crafting", "wilson_light_refuel", "wilson_light_speed" },
         },
@@ -109,9 +189,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_DESC,
             button_decorations = CustomIcon("icon-efficient-illumination"),
-            pos                = { -214 + 18 + 6 - 38, 24 },
+            pos                = { -86, 54 },
             group              = "light",
-            tags               = { "light" },
+            tags               = { "light", "survivalist" },
         },
 
         -- +50% refuel efficiency for light items
@@ -119,9 +199,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_DESC,
             button_decorations = CustomIcon("icon-refueling"),
-            pos                = { -214 + 18 + 6, 24 },
+            pos                = { -48, 54 },
             group              = "light",
-            tags               = { "light" },
+            tags               = { "light", "survivalist" },
         },
 
         -- +10% speed while any light item is equipped
@@ -129,9 +209,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC,
             button_decorations = CustomIcon("icon-lightfooted"),
-            pos                = { -214 + 18 + 6 + 38, 24 },
+            pos                = { -10, 54 },
             group              = "light",
-            tags               = { "light" },
+            tags               = { "light", "survivalist" },
             onactivate         = function(inst, fromload)
                 if not fromload then inst:PushEvent("wilson_light_skill_changed") end
             end,
@@ -143,27 +223,15 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         -- ALCHEMY
     }
 
-    if revert_alchemy then
-        -- Vanilla alchemy tree (original 3-branch × 3-tier layout, vanilla IDs/icons/strings)
-        skills.wilson_alchemy_1  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_DESC,  icon="wilson_alchemy_1",     pos={-62,176},  group="alchemy", tags={"alchemy"}, root=true, connects={"wilson_alchemy_2","wilson_alchemy_3","wilson_alchemy_4"} }
-        skills.wilson_alchemy_2  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_DESC,  icon="wilson_alchemy_gem_1", pos={-62,122},  group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_5"} }
-        skills.wilson_alchemy_5  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_5_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_5_DESC,  icon="wilson_alchemy_gem_2", pos={-62,84},   group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_6"} }
-        skills.wilson_alchemy_6  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_DESC,  icon="wilson_alchemy_gem_3", pos={-62,46},   group="alchemy", tags={"alchemy"} }
-        skills.wilson_alchemy_3  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_DESC,  icon="wilson_alchemy_ore_1", pos={-100,122}, group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_7"} }
-        skills.wilson_alchemy_7  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_DESC,  icon="wilson_alchemy_ore_2", pos={-100,84},  group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_8"} }
-        skills.wilson_alchemy_8  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_DESC,  icon="wilson_alchemy_ore_3", pos={-100,46},  group="alchemy", tags={"alchemy"} }
-        skills.wilson_alchemy_4  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_4_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_4_DESC,  icon="wilson_alchemy_iky_1", pos={-24,122},  group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_9"} }
-        skills.wilson_alchemy_9  = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_TITLE,  desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_DESC,  icon="wilson_alchemy_iky_2", pos={-24,84},   group="alchemy", tags={"alchemy"}, connects={"wilson_alchemy_10"} }
-        skills.wilson_alchemy_10 = { title=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_TITLE, desc=STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_DESC, icon="wilson_alchemy_iky_3", pos={-24,46},   group="alchemy", tags={"alchemy"} }
-    else
+    do
         -- Reworked alchemy tree
         skills.wilson_alchemy_1 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_TITLE,
             desc     = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_DESC,
             icon     = "wilson_alchemy_1",
-            pos      = { -62 + 4, 176 },
+            pos      = { -180, 145 },
             group    = "alchemy",
-            tags     = { "alchemy", "trans1" },
+            tags     = { "alchemy", "trans1", "scientist" },
             root     = true,
             connects = { "wilson_alchemy_2", "wilson_alchemy_3", "wilson_alchemy_4" },
         }
@@ -171,57 +239,57 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_TITLE,
             desc     = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_DESC,
             icon     = "wilson_alchemy_gem_2",
-            pos      = { -62 + 4, 190 - 54 },
+            pos      = { -180, 105 },
             group    = "alchemy",
-            tags     = { "alchemy", "trans1" },
+            tags     = { "alchemy", "trans1", "scientist" },
             connects = { "wilson_alchemy_5" },
         }
         skills.wilson_alchemy_5 = {
             title = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_5_TITLE,
             desc  = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_5_DESC,
             icon  = "wilson_alchemy_gem_3",
-            pos   = { -62 + 4, 190 - 54 - 38 },
+            pos   = { -180, 67 },
             group = "alchemy",
-            tags  = { "alchemy", "trans1" },
+            tags  = { "alchemy", "trans1", "scientist" },
         }
         skills.wilson_alchemy_3 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_TITLE,
             desc     = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_DESC,
             icon     = "wilson_alchemy_ore_2",
-            pos      = { -62 - 38 + 4, 190 - 54 },
+            pos      = { -218, 105 },
             group    = "alchemy",
-            tags     = { "alchemy", "trans1" },
+            tags     = { "alchemy", "trans1", "scientist" },
             connects = { "wilson_alchemy_7" },
         }
         skills.wilson_alchemy_7 = {
             title = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_TITLE,
             desc  = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_DESC,
             icon  = "wilson_alchemy_ore_3",
-            pos   = { -62 - 38 + 4, 190 - 54 - 38 },
+            pos   = { -218, 67 },
             group = "alchemy",
-            tags  = { "alchemy", "trans1" },
+            tags  = { "alchemy", "trans1", "scientist" },
         }
         skills.wilson_alchemy_4 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_4_TITLE,
             desc     = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_4_DESC,
             icon     = "wilson_alchemy_iky_2",
-            pos      = { -62 + 38 + 4, 190 - 54 },
+            pos      = { -142, 105 },
             group    = "alchemy",
-            tags     = { "alchemy", "trans1" },
+            tags     = { "alchemy", "trans1", "scientist" },
             connects = { "wilson_alchemy_9" },
         }
         skills.wilson_alchemy_9 = {
             title = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_TITLE,
             desc  = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_DESC,
             icon  = "wilson_alchemy_iky_3",
-            pos   = { -62 + 38 + 4, 190 - 54 - 38 },
+            pos   = { -142, 67 },
             group = "alchemy",
-            tags  = { "alchemy", "trans1" },
+            tags  = { "alchemy", "trans1", "scientist" },
         }
         -- Lock for boss transmutes
         skills.wilson_alchemy_6 = {
             desc      = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_LOCK_DESC,
-            pos       = { -62 - 38 + 4, 24 + 24 },
+            pos       = { -218, 17 },
             group     = "alchemy",
             tags      = { "alchemy", "lock" },
             root      = true,
@@ -235,9 +303,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title              = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_DESC,
             button_decorations = CustomIcon("icon-boss-deerclops"),
-            pos                = { -62 + 4, 24 + 24 },
+            pos                = { -180, 17 },
             group              = "alchemy",
-            tags               = { "alchemy" },
+            tags               = { "alchemy", "scientist" },
             connects           = { "wilson_alchemy_10" },
         }
         -- Boss transmutes II
@@ -245,11 +313,11 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
             title              = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_DESC,
             button_decorations = CustomIcon("icon-boss-moose"),
-            pos                = { -62 + 38 + 4, 24 + 24 },
+            pos                = { -142, 17 },
             group              = "alchemy",
-            tags               = { "alchemy" },
+            tags               = { "alchemy", "scientist" },
         }
-    end
+    end -- alchemy
 
     --------------------------------------------------------------------------
     -- BEARD
@@ -257,9 +325,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_TITLE,
         desc  = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_DESC,
         icon  = "wilson_beard_insulation_3",
-        pos   = { 47, 176 },
+        pos   = { 47, 130 },
         group = "beard",
-        tags  = { "beard", "beard1" },
+        tags  = { "beard", "beard1", "survivalist" },
         root  = true,
     }
 
@@ -267,9 +335,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title        = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_6_TITLE,
         desc         = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_6_DESC,
         icon         = "wilson_beard_speed_3",
-        pos          = { 85, 176 },
+        pos          = { 85, 130 },
         group        = "beard",
-        tags         = { "beard", "beard1" },
+        tags         = { "beard", "beard1", "survivalist" },
         root         = true,
         onactivate   = function(inst, fromload)
             if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
@@ -283,9 +351,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_SHAVED_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_SHAVED_DESC,
         button_decorations = CustomIcon("icon-shaven"),
-        pos                = { 123, 176 },
+        pos                = { 123, 130 },
         group              = "beard",
-        tags               = { "beard", "beard1" },
+        tags               = { "beard", "beard1", "survivalist" },
         root               = true,
     }
 
@@ -293,9 +361,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_BEAST_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_BEAST_DESC,
         button_decorations = CustomIcon("icon-beast"),
-        pos                = { 66, 138 },
+        pos                = { 66, 92 },
         group              = "beard",
-        tags               = { "beard", "beard1" },
+        tags               = { "beard", "beard1", "survivalist" },
         root               = true,
         onactivate         = function(inst, fromload)
             if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
@@ -313,15 +381,15 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_GOOP_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_GOOP_DESC,
         button_decorations = CustomIcon("icon-goop"),
-        pos                = { 104, 138 },
+        pos                = { 104, 92 },
         group              = "beard",
-        tags               = { "beard", "beard1" },
+        tags               = { "beard", "beard1", "survivalist" },
         root               = true,
     }
 
     skills.wilson_beard_lock_1 = {
         desc      = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_1_LOCK_DESC,
-        pos       = { 47, 96 },
+        pos       = { 47, 42 },
         group     = "beard",
         tags      = { "beard", "lock" },
         root      = true,
@@ -335,9 +403,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title        = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_7_TITLE,
         desc         = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_7_DESC,
         icon         = "wilson_beard_inventory",
-        pos          = { 85, 96 },
+        pos          = { 85, 42 },
         group        = "beard",
-        tags         = { "beard" },
+        tags         = { "beard", "survivalist" },
         connects     = { "wilson_beard_chilly" },
         onactivate   = function(inst, fromload)
             if inst.components.beard then
@@ -357,9 +425,9 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_DESC,
         button_decorations = CustomIcon("icon-chilly"),
-        pos                = { 123, 96 },
+        pos                = { 123, 42 },
         group              = "beard",
-        tags               = { "beard" },
+        tags               = { "beard", "survivalist" },
         onactivate         = function(inst, fromload)
             if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
         end,
@@ -369,34 +437,22 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
     }
 
     --------------------------------------------------------------------------
-    -- SURVIVAL
-    skills.wilson_survival = {
-        title              = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE,
-        desc               = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC,
-        button_decorations = CustomIcon("icon-survival"),
-        pos                = { 85, 24 },
-        group              = "survival",
-        tags               = { "survival" },
-        root               = true,
-    }
+    -- SURVIVAL (disabled for now — may revisit later)
+    -- skills.wilson_survival = {
+    --     title              = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE,
+    --     desc               = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC,
+    --     button_decorations = CustomIcon("icon-survival"),
+    --     pos                = { 85, 2 },
+    --     group              = "survival",
+    --     tags               = { "survival", "survivalist" },
+    --     root               = true,
+    -- }
 
     --------------------------------------------------------------------------
-    -- ALLEGIANCE (reduced locks from 5 > 3)
-    skills.wilson_allegiance_lock_1 = {
-        desc      = STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LOCK_1_DESC,
-        pos       = { 204 + 2, 176 },
-        group     = "allegiance",
-        tags      = { "allegiance", "lock" },
-        root      = true,
-        lock_open = function(prefabname, activatedskills, readonly)
-            return SkillTreeFns.CountSkills(prefabname, activatedskills) >= 10
-        end,
-        connects  = { "wilson_allegiance_shadow", "wilson_allegiance_lunar" },
-    }
-
+    -- ALLEGIANCE (removed top lock — affinity skills now gated only by boss kills)
     skills.wilson_allegiance_lock_2 = {
         desc      = STRINGS.SKILLTREE.ALLEGIANCE_LOCK_2_DESC,
-        pos       = { 204 - 22 + 2, 176 - 40 },
+        pos       = { 204 - 22 + 2, 145 },
         group     = "allegiance",
         tags      = { "allegiance", "lock" },
         root      = true,
@@ -414,10 +470,10 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title        = STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_TITLE,
         desc         = STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_DESC,
         icon         = "wilson_favor_shadow",
-        pos          = { 204 - 22 + 2, 176 - 84 },
+        pos          = { 204 - 22 + 2, 101 },
         group        = "allegiance",
         tags         = { "allegiance", "shadow", "shadow_favor" },
-        locks        = { "wilson_allegiance_lock_1", "wilson_allegiance_lock_2" },
+        locks        = { "wilson_allegiance_lock_2" },
         onactivate   = function(inst, fromload)
             inst:AddTag("player_shadow_aligned")
             local damagetyperesist = inst.components.damagetyperesist
@@ -449,7 +505,7 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC,
         button_decorations = CustomIcon("shadow_pouch_wilson"),
-        pos                = { 204 - 22 + 2, 176 - 130 },
+        pos                = { 204 - 22 + 2, 55 },
         group              = "allegiance",
         tags               = { "allegiance", "shadow" },
         onactivate         = function(inst, fromload) inst:AddTag("shadow_pouch_crafter") end,
@@ -458,7 +514,7 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
 
     skills.wilson_allegiance_lock_3 = {
         desc      = STRINGS.SKILLTREE.ALLEGIANCE_LOCK_3_DESC,
-        pos       = { 204 + 22 + 2, 176 - 40 },
+        pos       = { 204 + 22 + 2, 145 },
         group     = "allegiance",
         tags      = { "allegiance", "lock" },
         root      = true,
@@ -476,10 +532,10 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title        = STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_TITLE,
         desc         = STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC,
         icon         = "wilson_favor_lunar",
-        pos          = { 204 + 22 + 2, 176 - 84 },
+        pos          = { 204 + 22 + 2, 101 },
         group        = "allegiance",
         tags         = { "allegiance", "lunar", "lunar_favor" },
-        locks        = { "wilson_allegiance_lock_1", "wilson_allegiance_lock_3" },
+        locks        = { "wilson_allegiance_lock_3" },
         onactivate   = function(inst, fromload)
             inst:AddTag("player_lunar_aligned")
             local damagetyperesist = inst.components.damagetyperesist
@@ -511,16 +567,155 @@ local function BuildSkillsData(SkillTreeFns, revert_alchemy)
         title              = STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE,
         desc               = STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC,
         button_decorations = CustomIcon("lunar_pouch_wilson"),
-        pos                = { 204 + 22 + 2, 176 - 130 },
+        pos                = { 204 + 22 + 2, 55 },
         group              = "allegiance",
         tags               = { "allegiance", "lunar" },
         onactivate         = function(inst, fromload) inst:AddTag("lunar_pouch_crafter") end,
         ondeactivate       = function(inst, fromload) inst:RemoveTag("lunar_pouch_crafter") end,
     }
 
+    --------------------------------------------------------------------------
+    -- INCLINATION METER
+    skills.wilson_inclination_meter = {
+        title        = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE,
+        desc         = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC,
+        icon         = "wortox_scales",
+        pos          = { 0, 190 },
+        group        = "inclination",
+        infographic  = true,
+        root         = true,
+        defaultfocus = true,
+        forced_focus = {
+            left  = "wilson_inclination_scientist",
+            right = "wilson_inclination_survivalist",
+        },
+        button_decorations = {
+            init = function(button, root, fromfrontend, prefabname, activatedskills)
+                local UIAnim = require("widgets/uianim")
+                local Widget = require("widgets/widget")
+
+                local scientist    = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
+                local survivalist  = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
+                local affinitytype = activatedskills and (
+                    activatedskills["wilson_allegiance_shadow"] and "shadow" or
+                    activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
+                )
+                local diff = scientist - survivalist
+                if affinitytype then
+                    if diff < 0 then diff = diff - 1
+                    elseif diff > 0 then diff = diff + 1 end
+                end
+                local MAX_TOKENS = TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD
+
+                local tokens_sci, tokens_sur = {}, {}
+                button.tokens_sci, button.tokens_sur = tokens_sci, tokens_sur
+
+                local tokenlayer = button:AddChild(Widget())
+                button.tokenlayer = tokenlayer
+
+                local function CreateToken(i, is_scientist)
+                    local token = tokenlayer:AddChild(UIAnim())
+                    token.tokenindex = i
+                    token:GetAnimState():SetBank("wortox_balance")
+                    token:GetAnimState():SetBuild("wortox_balance")
+                    local xoffset  = ((i - 0.5) * HAND_BAR_LENGTH) / MAX_TOKENS + MIN_GAP
+                    local yoffset  = xoffset * HAND_BAR_ANGLE_Y
+                    token:SetPosition(is_scientist and -xoffset or xoffset, yoffset)
+                    token:SetScale(0.6)
+                    token:SetClickable(false)
+                    local bar = button:AddChild(UIAnim())
+                    token.bar = bar
+                    bar:MoveToBack()
+                    bar:GetAnimState():SetBank("wortox_balance")
+                    bar:GetAnimState():SetBuild("wortox_balance")
+                    bar:SetScale(0.2, 0.15)
+                    local baroffsetx  = xoffset - (0.5 * HAND_BAR_LENGTH) / MAX_TOKENS
+                    local baroffsety  = baroffsetx * HAND_BAR_ANGLE_Y
+                    local barrotation = HAND_BAR_ANGLE_RAW * RADIANS
+                    bar:SetPosition(is_scientist and -baroffsetx or baroffsetx, baroffsety)
+                    bar:SetRotation(is_scientist and barrotation or -barrotation)
+                    bar:SetClickable(false)
+                    UpdateToken(token, diff, true, is_scientist, MAX_TOKENS, affinitytype)
+                    return token
+                end
+
+                for i = 1, MAX_TOKENS do
+                    table.insert(tokens_sci, CreateToken(i, true))
+                    table.insert(tokens_sur, CreateToken(i, false))
+                end
+            end,
+            onskillschanged = function(button, skillname, fromfrontend, prefabname, activatedskills)
+                local scientist    = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
+                local survivalist  = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
+                local affinitytype = activatedskills and (
+                    activatedskills["wilson_allegiance_shadow"] and "shadow" or
+                    activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
+                )
+                local diff = scientist - survivalist
+                if affinitytype then
+                    if diff < 0 then diff = diff - 1
+                    elseif diff > 0 then diff = diff + 1 end
+                end
+                local MAX_TOKENS = TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD
+                local instant    = activatedskills == nil
+                for i = 1, MAX_TOKENS do
+                    if instant then
+                        button.tokens_sci[i].tokenstate = nil
+                        button.tokens_sur[i].tokenstate = nil
+                    end
+                    UpdateToken(button.tokens_sci[i], diff, instant, true,  MAX_TOKENS, affinitytype)
+                    UpdateToken(button.tokens_sur[i], diff, instant, false, MAX_TOKENS, affinitytype)
+                end
+            end,
+        },
+    }
+
+    skills.wilson_inclination_scientist = {
+        title        = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_TITLE,
+        desc         = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_DESC,
+        button_decorations = CustomIcon("wilson_scientist"),
+        pos          = { -176, 218 },
+        group        = "inclination",
+        tags         = { "lock" },
+        infographic  = true,
+        root         = true,
+        forced_focus = { right = "wilson_inclination_meter" },
+        lock_open    = function(prefabname, activatedskills, readonly)
+            local sci = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
+            local sur = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
+            local aff = activatedskills and (
+                activatedskills["wilson_allegiance_shadow"] and "shadow" or
+                activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
+            )
+            return CUSTOM_FUNCTIONS.CalculateInclination(sci, sur, aff) == "scientist"
+        end,
+    }
+
+    skills.wilson_inclination_survivalist = {
+        title              = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_TITLE,
+        desc               = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC,
+        button_decorations = CustomIcon("wilson_survivalist"),
+        pos          = { 176, 218 },
+        group        = "inclination",
+        tags         = { "lock" },
+        infographic  = true,
+        root         = true,
+        forced_focus = { left = "wilson_inclination_meter" },
+        lock_open    = function(prefabname, activatedskills, readonly)
+            local sci = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
+            local sur = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
+            local aff = activatedskills and (
+                activatedskills["wilson_allegiance_shadow"] and "shadow" or
+                activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
+            )
+            return CUSTOM_FUNCTIONS.CalculateInclination(sci, sur, aff) == "survivalist"
+        end,
+    }
+
     return {
-        SKILLS = skills,
-        ORDERS = ORDERS,
+        SKILLS           = skills,
+        ORDERS           = ORDERS,
+        CUSTOM_FUNCTIONS = CUSTOM_FUNCTIONS,
     }
 end
 
