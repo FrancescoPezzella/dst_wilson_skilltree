@@ -54,8 +54,10 @@ local function RevokePeace(medallion)
     if not owner or not owner:IsValid() then return false end
 
     local inventory = owner.components.inventory
+    -- Another active medallion only counts if it protects this player too: one that was picked up
+    -- straight into a backpack has no owner, so it would never end the effect.
     if inventory and inventory:FindItem(function(item)
-            return item ~= medallion and IsActiveMedallion(item)
+            return item ~= medallion and item._peace_owner == owner and IsActiveMedallion(item)
         end) then
         return false
     end

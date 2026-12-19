@@ -234,6 +234,19 @@ T["Thulecite Medallion still protects after loading"] = function()
     check_peace(w, false, false, "loaded without an active medallion")
 end
 
+T["Thulecite Medallion in a backpack doesn't make the protection permanent"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local carried = new_medallion(w, true)
+    -- Picked up straight into the backpack: the backpack is the owner, so it never protected the player.
+    local in_backpack = apply_hooks(new_entity("nightmare_timepiece"))
+    in_backpack.components.rechargeable.charged = false
+    table.insert(w.received, in_backpack)
+    in_backpack:PushEvent("onputininventory", new_entity("backpack"))
+    expire(carried)
+    check_peace(w, false, false, "carried medallion expired")
+end
+
 T["Thulecite Medallion and Bone Helm don't disable each other"] = function()
     local w = new_wilson()
     w:AddTag("player_shadow_aligned")
