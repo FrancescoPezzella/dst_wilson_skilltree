@@ -62,9 +62,6 @@ AddRecipe2("lunar_pouch",
     },
     { "CHARACTER" })
 
--- Wilson examine quotes (client-side only)
-local wilson_describe = GLOBAL.STRINGS.CHARACTERS.WILSON and GLOBAL.STRINGS.CHARACTERS.WILSON.DESCRIBE
-if wilson_describe then
-    wilson_describe.SHADOW_POUCH = "The shadows have infused it with dark potential."
-    wilson_describe.LUNAR_POUCH  = "It seems to slow the passage of time for whatever is inside."
-end
+-- Examine quotes. GENERIC is Wilson's own speech; other characters fall back to it.
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.SHADOW_POUCH = "The shadows have infused it with dark potential."
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUNAR_POUCH  = "It seems to slow the passage of time for whatever is inside."
