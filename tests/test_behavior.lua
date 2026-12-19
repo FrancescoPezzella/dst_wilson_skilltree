@@ -128,6 +128,53 @@ T["Scientist and Survivalist: server and tree agree"] = function()
     end
 end
 
+local SURVIVALIST = { "wilson_torch_3", "wilson_torch_7", "wilson_beard_3" }
+
+local function set_stats(w, health, hunger, sanity)
+    w.components.health.currenthealth, w.components.hunger.current, w.components.sanity.current = health, hunger, sanity
+end
+
+local function check_stats(w, health, hunger, sanity, what)
+    assert_equal(w.components.health.currenthealth, health, what .. ": health")
+    assert_equal(w.components.hunger.current, hunger, what .. ": hunger")
+    assert_equal(w.components.sanity.current, sanity, what .. ": sanity")
+end
+
+T["Survivalist keeps the same stats when loading"] = function()
+    local w = new_wilson(unpack(SURVIVALIST))
+    w:PushEvent("ms_skilltreeinitialized")
+    for _, case in ipairs({ { 40, 60, 80 }, { 170, 160, 225 }, { 175, 175, 225 } }) do
+        set_stats(w, unpack(case))
+        local data = {}
+        w:OnSave(data)
+
+        -- Vanilla caps the stats at the maximum without the bonus, then activates the skills one by one.
+        local loaded = new_wilson()
+        set_stats(loaded, math.min(case[1], 150), math.min(case[2], 150), math.min(case[3], 200))
+        loaded:OnLoad(data)
+        local early = {}
+        loaded:OnSave(early) -- saved again before the skills are there
+        for _, id in ipairs(SURVIVALIST) do set_skill(loaded, id, true) end
+        loaded:PushEvent("ms_skilltreeinitialized")
+        check_stats(loaded, case[1], case[2], case[3], "loaded")
+        for k, v in pairs(data.wilson_survivalist_stats) do
+            assert_equal(early.wilson_survivalist_stats[k], v, "saved early: " .. k)
+        end
+    end
+end
+
+T["Survivalist does not heal, and losing it caps the stats"] = function()
+    local w = new_wilson()
+    w:PushEvent("ms_skilltreeinitialized")
+    set_stats(w, 40, 60, 80)
+    for _, id in ipairs(SURVIVALIST) do set_skill(w, id, true) end
+    assert_equal(w._wilson_alignment, "survivalist")
+    check_stats(w, 40, 60, 80, "gained")
+    set_stats(w, 175, 175, 225)
+    set_skill(w, "wilson_beard_3", false)
+    check_stats(w, 150, 150, 200, "lost")
+end
+
 T["Scientist duplicates items, but not transmutations"] = function()
     local w = new_wilson("wilson_alchemy_1", "wilson_alchemy_2")
     w:PushEvent("ms_skilltreeinitialized")

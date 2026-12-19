@@ -34,19 +34,34 @@ local function WilsonGetInclination(inst)
         stu:CountSkillTag("scientist"), stu:CountSkillTag("survivalist"), affinity))
 end
 
+local function GetStats(inst)
+    local c = inst.components
+    return {
+        health = c.health and c.health.currenthealth or 0,
+        hunger = c.hunger and c.hunger.current or 0,
+        sanity = c.sanity and c.sanity.current or 0,
+    }
+end
+
 local function WilsonApplySurvivalistBonus(inst, on)
     if on == (inst._wilson_survivalist_applied == true) then return end
     inst._wilson_survivalist_applied = on
-    local bonus = GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS
-    local sign  = on and 1 or -1
-    if inst.components.health then
-        inst.components.health:SetMaxHealth(inst.components.health.maxhealth + sign * bonus)
+    local bonus = GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS * (on and 1 or -1)
+    local lost  = on and inst._wilson_lost_stats or { health = 0, hunger = 0, sanity = 0 }
+    local health, hunger, sanity = inst.components.health, inst.components.hunger, inst.components.sanity
+    if health then
+        -- Not SetMaxHealth: that also heals completely.
+        health.maxhealth = health.maxhealth + bonus
+        health.currenthealth = math.min(health.currenthealth + lost.health, health:GetMaxWithPenalty())
+        health:ForceUpdateHUD(true)
     end
-    if inst.components.hunger then
-        inst.components.hunger.max = inst.components.hunger.max + sign * bonus
+    if hunger then
+        hunger.max = hunger.max + bonus
+        hunger:SetCurrent(hunger.current + lost.hunger)
     end
-    if inst.components.sanity then
-        inst.components.sanity.max = inst.components.sanity.max + sign * bonus
+    if sanity then
+        sanity.max = sanity.max + bonus
+        sanity:DoDelta(lost.sanity)
     end
 end
 
@@ -61,7 +76,8 @@ local function WilsonApplyScientistBonus(inst, on)
 end
 
 local function WilsonRecalculateAlignment(inst)
-    if not inst.components.skilltreeupdater then return end
+    -- While loading, skills activate one by one: wait until all of them are there.
+    if not inst._wilson_skills_loaded or not inst.components.skilltreeupdater then return end
     local new = WilsonGetInclination(inst)
     if new == inst._wilson_alignment then return end
     inst._wilson_alignment = new
@@ -89,5 +105,35 @@ AddPrefabPostInit("wilson", function(inst)
 
     inst:ListenForEvent("onactivateskill_server",   function() WilsonRecalculateAlignment(inst) end)
     inst:ListenForEvent("ondeactivateskill_server", function() WilsonRecalculateAlignment(inst) end)
-    inst:ListenForEvent("ms_skilltreeinitialized",  function() WilsonRecalculateAlignment(inst) end)
+    inst:ListenForEvent("ms_skilltreeinitialized",  function()
+        inst._wilson_skills_loaded = true
+        WilsonRecalculateAlignment(inst)
+        inst._wilson_lost_stats = nil
+    end)
+
+    -- Stats load before the skills do, so vanilla caps them at the maximum without the Survivalist bonus.
+    -- Remember how much that costs, and give it back together with the bonus.
+    local orig_OnSave = inst.OnSave
+    inst.OnSave = function(inst, data, ...)
+        local lost = inst._wilson_lost_stats
+        if inst._wilson_survivalist_applied or lost then
+            data.wilson_survivalist_stats = GetStats(inst)
+            for k, v in pairs(lost or {}) do
+                data.wilson_survivalist_stats[k] = data.wilson_survivalist_stats[k] + v
+            end
+        end
+        if orig_OnSave then return orig_OnSave(inst, data, ...) end
+    end
+
+    local orig_OnLoad = inst.OnLoad
+    inst.OnLoad = function(inst, data, ...)
+        if data and data.wilson_survivalist_stats then
+            local lost = GetStats(inst)
+            for k, v in pairs(lost) do
+                lost[k] = math.max(0, (data.wilson_survivalist_stats[k] or 0) - v)
+            end
+            inst._wilson_lost_stats = lost
+        end
+        if orig_OnLoad then return orig_OnLoad(inst, data, ...) end
+    end
 end)

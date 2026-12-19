@@ -286,9 +286,16 @@ function new_wilson(...)
         RemoveExternalSpeedMultiplier = function(_, _, key) w.speed[key] = nil end,
     }
     c.combat = { externaldamagetakenmultipliers = Modifiers() }
-    c.health = { maxhealth = 150, SetMaxHealth = function(s, v) s.maxhealth = v end }
-    c.hunger = { max = 150 }
-    c.sanity = { max = 200, delta = 0, DoDelta = function(s, v) s.delta = s.delta + v end }
+    c.health = {
+        maxhealth = 150, currenthealth = 150,
+        SetMaxHealth = function(s, v) s.maxhealth, s.currenthealth = v, v end,
+        GetMaxWithPenalty = function(s) return s.maxhealth end,
+        ForceUpdateHUD = function() end,
+    }
+    c.hunger = { max = 150, current = 150, SetCurrent = function(s, v) s.current = math.max(0, math.min(v, s.max)) end }
+    c.sanity = { max = 200, current = 200, delta = 0, DoDelta = function(s, v)
+        s.delta, s.current = s.delta + v, math.max(0, math.min(s.current + v, s.max))
+    end }
     c.beard = { bits = 0 }
     local function GetCost(_, recipe)
         return AllRecipes[type(recipe) == "table" and recipe.name or recipe].ingredients
