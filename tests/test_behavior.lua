@@ -200,6 +200,60 @@ T["Scientist duplicates items, but not transmutations"] = function()
     math.random = real_random
 end
 
+local function new_medallion(owner, active)
+    local medallion = apply_hooks(new_entity("nightmare_timepiece"))
+    medallion.components.rechargeable.charged = not active
+    table.insert(owner.received, medallion)
+    medallion:PushEvent("onputininventory", owner)
+    return medallion
+end
+
+local function expire(medallion)
+    medallion.components.rechargeable.charged = true
+    medallion.components.rechargeable.onchargedfn(medallion)
+end
+
+local function check_peace(w, dominance, peace, what)
+    assert_equal(w:HasTag("shadowdominance"), dominance, what .. ": shadowdominance")
+    assert_equal(w:HasTag("inherentshadowdominance"), peace, what .. ": inherentshadowdominance")
+    assert_equal(w:HasTag("wilson_shadow_peace_active"), peace, what .. ": peace")
+end
+
+T["Thulecite Medallion still protects after loading"] = function()
+    local w = new_wilson()
+    local medallion = new_medallion(w, true) -- the inventory loads before the skills
+    check_peace(w, false, false, "before the skills")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, false, false, "without shadow affinity")
+    w:AddTag("player_shadow_aligned")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, true, true, "loaded")
+    expire(medallion)
+    check_peace(w, false, false, "expired")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, false, false, "loaded without an active medallion")
+end
+
+T["Thulecite Medallion and Bone Helm don't disable each other"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local first, second = new_medallion(w, true), new_medallion(w, true)
+    expire(first)
+    check_peace(w, true, true, "second medallion is still active")
+
+    w.equipment.head = new_entity("skeletonhat")
+    w.equipment.head:AddTag("shadowdominance")
+    w.equipment.head = nil
+    w:RemoveTag("shadowdominance") -- vanilla does this when the helm comes off
+    w:PushEvent("unequip")
+    check_peace(w, true, true, "helm taken off")
+
+    w.equipment.head = new_entity("skeletonhat")
+    w.equipment.head:AddTag("shadowdominance")
+    second:PushEvent("ondropped")
+    check_peace(w, true, false, "dropped while wearing the helm")
+end
+
 T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
     local pouch = new_pouch("shadow_pouch")
     local function Perish(replacement, removed)

@@ -114,6 +114,7 @@ local env = {
     string = string, tostring = tostring, require = require,
     Asset = function(kind, path) return { type = kind, file = path } end,
     AddPrefabPostInit = Hook("prefab"),
+    AddPlayerPostInit = function(fn) Hook("prefab")("(any player)", fn) end,
     AddComponentPostInit = Hook("component"),
     AddClassPostConstruct = Hook("class"),
     RegisterSkilltreeBGForCharacter = function(atlas, char) backgrounds[char] = atlas end,
@@ -239,14 +240,25 @@ function new_entity(prefab)
     function inst:HasTag(t) return self.tags[t] == true end
     function inst:IsValid() return true end
     function inst:AddComponent(n)
-        assert(n == "fuelmaster", "component not faked: " .. n)
-        self.components[n] = { SetBonusFn = function(s, fn) s.bonusfn = fn end }
+        local fakes = {
+            fuelmaster = { SetBonusFn = function(s, fn) s.bonusfn = fn end },
+            fueled = {},
+            rechargeable = {
+                charged = true,
+                IsCharged = function(s) return s.charged end,
+                Discharge = function(s) s.charged = false end,
+            },
+        }
+        self.components[n] = assert(fakes[n], "component not faked: " .. n)
     end
     return inst
 end
 
 function apply_hooks(inst)
     for _, fn in ipairs(hooks.prefab[inst.prefab] or {}) do fn(inst) end
+    if inst.prefab == "wilson" then
+        for _, fn in ipairs(hooks.prefab["(any player)"] or {}) do fn(inst) end
+    end
     inst:RunTasks()
     return inst
 end
@@ -280,6 +292,15 @@ function new_wilson(...)
     c.inventory = {
         GetEquippedItem = function(_, slot) return w.equipment[slot] end,
         GiveItem = function(_, item) table.insert(w.received, item) end,
+        FindItems = function(_, fn)
+            local found = {}
+            for _, item in ipairs(w.received) do if fn(item) then table.insert(found, item) end end
+            return found
+        end,
+        FindItem = function(s, fn) return s:FindItems(fn)[1] end,
+        EquipHasTag = function(_, tag)
+            for _, item in pairs(w.equipment) do if item.HasTag and item:HasTag(tag) then return true end end
+        end,
     }
     c.locomotor = {
         SetExternalSpeedMultiplier = function(_, _, key, v) w.speed[key] = v end,
