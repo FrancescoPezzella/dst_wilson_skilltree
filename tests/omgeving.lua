@@ -180,7 +180,7 @@ function momentopname()
     end
     Zet("# Hooks")
     for _, soort in ipairs(gesorteerd(hooks)) do
-        for _, n in ipairs(gesorteerd(hooks[soort])) do Zet(soort, n) end
+        for _, n in ipairs(gesorteerd(hooks[soort])) do Zet(soort, n, #hooks[soort][n] .. "x") end
     end
     Zet("# Containers")
     for _, c in ipairs({ "shadow_pouch", "lunar_pouch" }) do
