@@ -34,6 +34,64 @@ STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC  =
 ----------------------------------------------------------------------------------
 -- Allegiance abilities
 ----------------------------------------------------------------------------------
+local function IsActiveMedallion(item)
+    return item.prefab == "nightmare_timepiece"
+        and item.components.rechargeable ~= nil
+        and not item.components.rechargeable:IsCharged()
+end
+
+local function GrantPeace(medallion, owner)
+    owner:AddTag("shadowdominance")
+    owner:AddTag("inherentshadowdominance")
+    owner:AddTag("wilson_shadow_peace_active")
+    medallion._peace_owner = owner
+end
+
+-- Returns whether the owner really lost the effect.
+local function RevokePeace(medallion)
+    local owner = medallion._peace_owner
+    medallion._peace_owner = nil
+    if not owner or not owner:IsValid() then return false end
+
+    local inventory = owner.components.inventory
+    -- Another active medallion only counts if it protects this player too: one that was picked up
+    -- straight into a backpack has no owner, so it would never end the effect.
+    if inventory and inventory:FindItem(function(item)
+            return item ~= medallion and item._peace_owner == owner and IsActiveMedallion(item)
+        end) then
+        return false
+    end
+
+    owner:RemoveTag("inherentshadowdominance")
+    owner:RemoveTag("wilson_shadow_peace_active")
+    -- The Bone Helm gives the same tag, so leave it alone while one is worn.
+    if not (inventory and inventory:EquipHasTag("shadowdominance")) then
+        owner:RemoveTag("shadowdominance")
+    end
+    return true
+end
+
+-- Every shadow-aligned character can use the medallion, not just Wilson.
+AddPlayerPostInit(function(inst)
+    if not GLOBAL.TheWorld.ismastersim then return end
+
+    -- Tags aren't saved, and the inventory loads before the skills do.
+    inst:ListenForEvent("ms_skilltreeinitialized", function(inst)
+        if not inst:HasTag("player_shadow_aligned") or not inst.components.inventory then return end
+        for _, medallion in ipairs(inst.components.inventory:FindItems(IsActiveMedallion)) do
+            GrantPeace(medallion, inst)
+        end
+    end)
+
+    -- Taking off the Bone Helm removes the tag, even while the medallion is active.
+    -- The task is vanilla's: it suspends the tag for a while after attacking a shadow creature.
+    inst:ListenForEvent("unequip", function(inst)
+        if inst:HasTag("wilson_shadow_peace_active") and inst._shadowdsubmissive_task == nil then
+            inst:AddTag("shadowdominance")
+        end
+    end)
+end)
+
 AddPrefabPostInit("nightmare_timepiece", function(inst)
     -- hide_percentage suppresses fueled's "0% fuel" text (itemtile:SetPercent checks this tag).
     -- Outside ismastersim so the client entity has it in both solo and multiplayer.
@@ -45,51 +103,20 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
     -- Fully charged (100%) = display hidden. After Discharge(480): 0%→100% Wanda-style radial.
     inst:AddComponent("rechargeable")
     inst.components.rechargeable.onchargedfn = function()
-        if inst._peace_owner and inst._peace_owner:IsValid() then
-            inst._peace_owner:RemoveTag("shadowdominance")
-            inst._peace_owner:RemoveTag("inherentshadowdominance")
-            inst._peace_owner:RemoveTag("wilson_shadow_peace_active")
-            if inst._peace_owner.components.talker then
-                inst._peace_owner.components.talker:Say("The Queen grows restless again.")
-            end
+        local owner = inst._peace_owner
+        if RevokePeace(inst) and owner.components.talker then
+            owner.components.talker:Say("The Queen grows restless again.")
         end
-        inst._peace_owner = nil
     end
 
     inst:ListenForEvent("onputininventory", function(inst, owner)
         if inst.components.rechargeable:IsCharged() then return end
         if not owner:HasTag("player_shadow_aligned") then return end
-        if inst._peace_owner and inst._peace_owner ~= owner and inst._peace_owner:IsValid() then
-            inst._peace_owner:RemoveTag("shadowdominance")
-            inst._peace_owner:RemoveTag("inherentshadowdominance")
-            inst._peace_owner:RemoveTag("wilson_shadow_peace_active")
-        end
-        owner:AddTag("shadowdominance")
-        owner:AddTag("inherentshadowdominance")
-        owner:AddTag("wilson_shadow_peace_active")
-        inst._peace_owner = owner
+        if inst._peace_owner ~= owner then RevokePeace(inst) end
+        GrantPeace(inst, owner)
     end)
 
-    inst:ListenForEvent("ondropped", function(inst)
-        local owner = inst._peace_owner
-        if not owner or not owner:IsValid() then return end
-        inst._peace_owner = nil
-
-        -- Only remove the effect if no other active medallion remains in inventory
-        local has_other = owner.components.inventory ~= nil and
-            owner.components.inventory:FindItem(function(item)
-                return item ~= inst
-                    and item.prefab == "nightmare_timepiece"
-                    and item.components.rechargeable ~= nil
-                    and not item.components.rechargeable:IsCharged()
-            end) ~= nil
-
-        if not has_other then
-            owner:RemoveTag("shadowdominance")
-            owner:RemoveTag("inherentshadowdominance")
-            owner:RemoveTag("wilson_shadow_peace_active")
-        end
-    end)
+    inst:ListenForEvent("ondropped", RevokePeace)
 
     -- fueled (NIGHTMARE type): makes ADDFUEL action appear when holding horrorfuel.
     -- Same mechanism as applying a light bulb to a lantern. Confirmed working.
@@ -112,10 +139,7 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         fuel_item:Remove()
         inst.components.rechargeable:Discharge(480)
 
-        giver:AddTag("shadowdominance")
-        giver:AddTag("inherentshadowdominance")
-        giver:AddTag("wilson_shadow_peace_active")
-        inst._peace_owner = giver
+        GrantPeace(inst, giver)
 
         local x, y, z = giver.Transform:GetWorldPosition()
         local fx = GLOBAL.SpawnPrefab("statue_transition_2")

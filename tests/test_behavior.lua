@@ -15,6 +15,16 @@ T["Light-Footed only gives speed with the skill and a light"] = function()
     assert_equal(w.speed.wilson_light_speed, nil, "without light")
 end
 
+T["Light-Footed works right after loading"] = function()
+    local w = new_wilson()
+    w.equipment.hands = { prefab = "lantern" }
+    w:PushEvent("equip")
+    w.skills.wilson_light_speed = true
+    tree.wilson_light_speed.onactivate(w, true)
+    w:PushEvent("ms_skilltreeinitialized")
+    assert_equal(w.speed.wilson_light_speed, 1.10)
+end
+
 T["Efficient Illumination halves the cost and restores it"] = function()
     Recipe2("torch", { Ingredient("cutgrass", 5), Ingredient("twigs", 1) }, TECH.NONE)
     local original = AllRecipes.torch.ingredients
@@ -27,6 +37,42 @@ T["Efficient Illumination halves the cost and restores it"] = function()
         assert_equal(without.components.builder[fn](without.components.builder, "torch"), original, fn .. " without skill")
     end
     AllRecipes.torch = nil
+end
+
+-- A torch that behaves like vanilla: OnThrown fills inst.thrower, OnLoad restores it.
+local function new_torch()
+    local torch = new_entity("torch")
+    torch.components.fueled = { rate_modifiers = Modifiers() }
+    torch.components.complexprojectile = {
+        horizontalSpeed = 15,
+        Launch = function(self, _, attacker)
+            torch.launch_speed = self.horizontalSpeed
+            torch.thrower = attacker and { fuelmod = 1, brightnessmod = 1 } or nil
+        end,
+    }
+    torch._onskillrefresh = function() end
+    torch.OnLoad = function(inst, data) inst.thrower = data.thrower end
+    return apply_hooks(torch)
+end
+
+T["Torch Toss only saves fuel on the ground"] = function()
+    local torch = new_torch()
+    local rate = torch.components.fueled.rate_modifiers.values
+    torch.components.complexprojectile:Launch({}, new_wilson())
+    assert_equal(rate.wilson_torch_7, nil, "without skill")
+
+    torch.components.complexprojectile:Launch({}, new_wilson("wilson_torch_7", "wilson_torch_3"))
+    assert_equal(torch.launch_speed, 30, "launch speed")
+    assert_equal(torch.components.complexprojectile.horizontalSpeed, 15, "speed is restored")
+    assert_equal(rate.wilson_torch_7, 0.5, "on the ground")
+
+    local loaded = new_torch()
+    loaded:OnLoad({ thrower = torch.thrower })
+    assert_equal(loaded.components.fueled.rate_modifiers.values.wilson_torch_7, 0.5, "on the ground after loading")
+    assert_equal(loaded.thrower.brightnessmod, TUNING.SKILLS.WILSON_TORCH_6, "radius after loading")
+
+    torch:PushEvent("onputininventory", {})
+    assert_equal(rate.wilson_torch_7, nil, "after picking it up")
 end
 
 T["Masterful Refueling only applies to light sources"] = function()
@@ -92,6 +138,53 @@ T["Scientist and Survivalist: server and tree agree"] = function()
     end
 end
 
+local SURVIVALIST = { "wilson_torch_3", "wilson_torch_7", "wilson_beard_3" }
+
+local function set_stats(w, health, hunger, sanity)
+    w.components.health.currenthealth, w.components.hunger.current, w.components.sanity.current = health, hunger, sanity
+end
+
+local function check_stats(w, health, hunger, sanity, what)
+    assert_equal(w.components.health.currenthealth, health, what .. ": health")
+    assert_equal(w.components.hunger.current, hunger, what .. ": hunger")
+    assert_equal(w.components.sanity.current, sanity, what .. ": sanity")
+end
+
+T["Survivalist keeps the same stats when loading"] = function()
+    local w = new_wilson(unpack(SURVIVALIST))
+    w:PushEvent("ms_skilltreeinitialized")
+    for _, case in ipairs({ { 40, 60, 80 }, { 170, 160, 225 }, { 175, 175, 225 } }) do
+        set_stats(w, unpack(case))
+        local data = {}
+        w:OnSave(data)
+
+        -- Vanilla caps the stats at the maximum without the bonus, then activates the skills one by one.
+        local loaded = new_wilson()
+        set_stats(loaded, math.min(case[1], 150), math.min(case[2], 150), math.min(case[3], 200))
+        loaded:OnLoad(data)
+        local early = {}
+        loaded:OnSave(early) -- saved again before the skills are there
+        for _, id in ipairs(SURVIVALIST) do set_skill(loaded, id, true) end
+        loaded:PushEvent("ms_skilltreeinitialized")
+        check_stats(loaded, case[1], case[2], case[3], "loaded")
+        for k, v in pairs(data.wilson_survivalist_stats) do
+            assert_equal(early.wilson_survivalist_stats[k], v, "saved early: " .. k)
+        end
+    end
+end
+
+T["Survivalist does not heal, and losing it caps the stats"] = function()
+    local w = new_wilson()
+    w:PushEvent("ms_skilltreeinitialized")
+    set_stats(w, 40, 60, 80)
+    for _, id in ipairs(SURVIVALIST) do set_skill(w, id, true) end
+    assert_equal(w._wilson_alignment, "survivalist")
+    check_stats(w, 40, 60, 80, "gained")
+    set_stats(w, 175, 175, 225)
+    set_skill(w, "wilson_beard_3", false)
+    check_stats(w, 150, 150, 200, "lost")
+end
+
 T["Scientist duplicates items, but not transmutations"] = function()
     local w = new_wilson("wilson_alchemy_1", "wilson_alchemy_2")
     w:PushEvent("ms_skilltreeinitialized")
@@ -105,6 +198,92 @@ T["Scientist duplicates items, but not transmutations"] = function()
     assert_equal(#w.received, 1, "regular recipe")
     assert_equal(w.components.sanity.delta, -10, "sanity")
     math.random = real_random
+end
+
+local function new_medallion(owner, active)
+    local medallion = apply_hooks(new_entity("nightmare_timepiece"))
+    medallion.components.rechargeable.charged = not active
+    table.insert(owner.received, medallion)
+    medallion:PushEvent("onputininventory", owner)
+    return medallion
+end
+
+local function expire(medallion)
+    medallion.components.rechargeable.charged = true
+    medallion.components.rechargeable.onchargedfn(medallion)
+end
+
+local function check_peace(w, dominance, peace, what)
+    assert_equal(w:HasTag("shadowdominance"), dominance, what .. ": shadowdominance")
+    assert_equal(w:HasTag("inherentshadowdominance"), peace, what .. ": inherentshadowdominance")
+    assert_equal(w:HasTag("wilson_shadow_peace_active"), peace, what .. ": peace")
+end
+
+T["Thulecite Medallion still protects after loading"] = function()
+    local w = new_wilson()
+    local medallion = new_medallion(w, true) -- the inventory loads before the skills
+    check_peace(w, false, false, "before the skills")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, false, false, "without shadow affinity")
+    w:AddTag("player_shadow_aligned")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, true, true, "loaded")
+    expire(medallion)
+    check_peace(w, false, false, "expired")
+    w:PushEvent("ms_skilltreeinitialized")
+    check_peace(w, false, false, "loaded without an active medallion")
+end
+
+T["Thulecite Medallion in a backpack doesn't make the protection permanent"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local carried = new_medallion(w, true)
+    -- Picked up straight into the backpack: the backpack is the owner, so it never protected the player.
+    local in_backpack = apply_hooks(new_entity("nightmare_timepiece"))
+    in_backpack.components.rechargeable.charged = false
+    table.insert(w.received, in_backpack)
+    in_backpack:PushEvent("onputininventory", new_entity("backpack"))
+    expire(carried)
+    check_peace(w, false, false, "carried medallion expired")
+end
+
+T["Thulecite Medallion and Bone Helm don't disable each other"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local first, second = new_medallion(w, true), new_medallion(w, true)
+    expire(first)
+    check_peace(w, true, true, "second medallion is still active")
+
+    w.equipment.head = new_entity("skeletonhat")
+    w.equipment.head:AddTag("shadowdominance")
+    w.equipment.head = nil
+    w:RemoveTag("shadowdominance") -- vanilla does this when the helm comes off
+    w:PushEvent("unequip")
+    check_peace(w, true, true, "helm taken off")
+
+    w.equipment.head = new_entity("skeletonhat")
+    w.equipment.head:AddTag("shadowdominance")
+    second:PushEvent("ondropped")
+    check_peace(w, true, false, "dropped while wearing the helm")
+end
+
+T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
+    local pouch = new_pouch("shadow_pouch")
+    local function Perish(replacement, removed)
+        local item = new_entity("item")
+        item.components.perishable = { onperishreplacement = replacement }
+        pouch:PushEvent("itemget", { item = item })
+        if removed then pouch:PushEvent("itemlose", { prev_item = item }) end
+        item:PushEvent("perished")
+        return item.components.perishable.onperishreplacement
+    end
+    assert_equal(Perish("spoiled_food"), "nightmarefuel", "food")
+    assert_equal(Perish("spoiled_food", true), "spoiled_food", "food taken out again")
+    for _, other in ipairs({ "soil_amender_fermented", "moonglass", "spoiled_fish", "rottenegg" }) do
+        assert_equal(Perish(other), other)
+    end
+    assert_equal(Perish(nil), nil, "item without a result")
+    pouch:PushEvent("itemget", { item = new_entity("rocks") })
 end
 
 T["I Will Survive makes the Meat Effigy free"] = function()

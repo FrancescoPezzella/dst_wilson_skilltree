@@ -25,6 +25,8 @@ STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_DESC  =
 ----------------------------------------------------------------------------------
 -- Beard helpers
 ----------------------------------------------------------------------------------
+-- Intended: Wilson also gets this bonus when another player shaves him.
+-- (The 10 sanity from vanilla is only given when he shaves himself.)
 local function ApplyShavedSanityBonus(inst)
     local stu = inst.components.skilltreeupdater
     if stu and inst.components.sanity then

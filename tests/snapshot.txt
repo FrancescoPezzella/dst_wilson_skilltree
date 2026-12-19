@@ -126,6 +126,7 @@ transmute_yellowgem <- 2xorangegem | builder_skill=wilson_alchemy_5 description=
 # Hooks
 class widgets/redux/craftingmenu_ingredients 1x
 component beard 1x
+prefab (any player) 1x
 prefab beard_sack_1 1x
 prefab beard_sack_2 1x
 prefab beard_sack_3 1x
@@ -262,7 +263,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC = Wilson moves 10% faster while
 STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_TITLE = Light-Footed
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC = Craft a Lunar Pouch with 10 slots. Food spoils 50% slower and the pouch grants +2 sanity per minute while worn.
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE = Lunar Pouch
-STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC = Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but perished items turn into Nightmare Fuel.
+STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC = Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but turns into Nightmare Fuel instead of Rot.
 STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_TITLE = Shadow Pouch
 STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC = Attuning to a Meat Effigy costs no health. Respawn from a Meat Effigy with full health, hunger, and sanity.
 STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE = I Will Survive

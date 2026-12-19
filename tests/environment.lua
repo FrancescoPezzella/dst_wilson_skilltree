@@ -114,6 +114,7 @@ local env = {
     string = string, tostring = tostring, require = require,
     Asset = function(kind, path) return { type = kind, file = path } end,
     AddPrefabPostInit = Hook("prefab"),
+    AddPlayerPostInit = function(fn) Hook("prefab")("(any player)", fn) end,
     AddComponentPostInit = Hook("component"),
     AddClassPostConstruct = Hook("class"),
     RegisterSkilltreeBGForCharacter = function(atlas, char) backgrounds[char] = atlas end,
@@ -208,7 +209,7 @@ function snapshot()
 end
 
 -- Fake entities ---------------------------------------------------------------------
-local function Modifiers()
+function Modifiers()
     local m = { values = {} }
     function m:SetModifier(_, v, key) self.values[key] = v end
     function m:RemoveModifier(_, key) self.values[key] = nil end
@@ -239,16 +240,44 @@ function new_entity(prefab)
     function inst:HasTag(t) return self.tags[t] == true end
     function inst:IsValid() return true end
     function inst:AddComponent(n)
-        assert(n == "fuelmaster", "component not faked: " .. n)
-        self.components[n] = { SetBonusFn = function(s, fn) s.bonusfn = fn end }
+        local fakes = {
+            fuelmaster = { SetBonusFn = function(s, fn) s.bonusfn = fn end },
+            fueled = {},
+            rechargeable = {
+                charged = true,
+                IsCharged = function(s) return s.charged end,
+                Discharge = function(s) s.charged = false end,
+            },
+        }
+        self.components[n] = assert(fakes[n], "component not faked: " .. n)
     end
     return inst
 end
 
 function apply_hooks(inst)
     for _, fn in ipairs(hooks.prefab[inst.prefab] or {}) do fn(inst) end
+    if inst.prefab == "wilson" then
+        for _, fn in ipairs(hooks.prefab["(any player)"] or {}) do fn(inst) end
+    end
     inst:RunTasks()
     return inst
+end
+
+-- Runs the real pouch prefab with just enough engine around it.
+function new_pouch(name)
+    local function Anything()
+        return setmetatable({}, { __index = function() return function() end end })
+    end
+    Asset = function() end
+    MakeInventoryPhysics = function() end
+    Prefab = function(_, fn) return fn end
+    CreateEntity = function()
+        local inst = new_entity(name)
+        inst.entity, inst.AnimState = Anything(), Anything()
+        function inst:AddComponent(n) self.components[n] = Anything() end
+        return inst
+    end
+    return require("prefabs/" .. name)()
 end
 
 -- A Wilson with the given skills active.
@@ -263,15 +292,31 @@ function new_wilson(...)
     c.inventory = {
         GetEquippedItem = function(_, slot) return w.equipment[slot] end,
         GiveItem = function(_, item) table.insert(w.received, item) end,
+        FindItems = function(_, fn)
+            local found = {}
+            for _, item in ipairs(w.received) do if fn(item) then table.insert(found, item) end end
+            return found
+        end,
+        FindItem = function(s, fn) return s:FindItems(fn)[1] end,
+        EquipHasTag = function(_, tag)
+            for _, item in pairs(w.equipment) do if item.HasTag and item:HasTag(tag) then return true end end
+        end,
     }
     c.locomotor = {
         SetExternalSpeedMultiplier = function(_, _, key, v) w.speed[key] = v end,
         RemoveExternalSpeedMultiplier = function(_, _, key) w.speed[key] = nil end,
     }
     c.combat = { externaldamagetakenmultipliers = Modifiers() }
-    c.health = { maxhealth = 150, SetMaxHealth = function(s, v) s.maxhealth = v end }
-    c.hunger = { max = 150 }
-    c.sanity = { max = 200, delta = 0, DoDelta = function(s, v) s.delta = s.delta + v end }
+    c.health = {
+        maxhealth = 150, currenthealth = 150,
+        SetMaxHealth = function(s, v) s.maxhealth, s.currenthealth = v, v end,
+        GetMaxWithPenalty = function(s) return s.maxhealth end,
+        ForceUpdateHUD = function() end,
+    }
+    c.hunger = { max = 150, current = 150, SetCurrent = function(s, v) s.current = math.max(0, math.min(v, s.max)) end }
+    c.sanity = { max = 200, current = 200, delta = 0, DoDelta = function(s, v)
+        s.delta, s.current = s.delta + v, math.max(0, math.min(s.current + v, s.max))
+    end }
     c.beard = { bits = 0 }
     local function GetCost(_, recipe)
         return AllRecipes[type(recipe) == "table" and recipe.name or recipe].ingredients
