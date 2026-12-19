@@ -143,6 +143,25 @@ T["Scientist duplicates items, but not transmutations"] = function()
     math.random = real_random
 end
 
+T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
+    local pouch = new_pouch("shadow_pouch")
+    local function Perish(replacement, removed)
+        local item = new_entity("item")
+        item.components.perishable = { onperishreplacement = replacement }
+        pouch:PushEvent("itemget", { item = item })
+        if removed then pouch:PushEvent("itemlose", { prev_item = item }) end
+        item:PushEvent("perished")
+        return item.components.perishable.onperishreplacement
+    end
+    assert_equal(Perish("spoiled_food"), "nightmarefuel", "food")
+    assert_equal(Perish("spoiled_food", true), "spoiled_food", "food taken out again")
+    for _, other in ipairs({ "soil_amender_fermented", "moonglass", "spoiled_fish", "rottenegg" }) do
+        assert_equal(Perish(other), other)
+    end
+    assert_equal(Perish(nil), nil, "item without a result")
+    pouch:PushEvent("itemget", { item = new_entity("rocks") })
+end
+
 T["I Will Survive makes the Meat Effigy free"] = function()
     local effigy = new_entity("resurrectionstatue")
     effigy.components.attunable = {

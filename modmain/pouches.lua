@@ -4,7 +4,7 @@ local Ingredient = GLOBAL.Ingredient
 -- Shadow Pouch skill strings
 STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_TITLE     = "Shadow Pouch"
 STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC      =
-"Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but perished items turn into Nightmare Fuel."
+"Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but turns into Nightmare Fuel instead of Rot."
 -- Lunar Pouch skill strings
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE      = "Lunar Pouch"
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC       =

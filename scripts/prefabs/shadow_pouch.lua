@@ -9,105 +9,26 @@ local assets = {
     Asset("ANIM", "anim/shadow_pouch.zip")
 }
 
--- Function to replace spoiled item with nightmare fuel
-local function ReplaceWithNightmareFuel(inst, spoiled_item)
-    print("Replacing", spoiled_item.prefab, "with nightmare fuel")
-
-    -- Find which slot the spoiled item is in
-    local slot = nil
-    for i = 1, inst.components.container:GetNumSlots() do
-        if inst.components.container.slots[i] == spoiled_item then
-            slot = i
-            break
-        end
-    end
-
-    if slot then
-        -- Check if it's a stack and get the stack size
-        local stack_size = 1
-        if spoiled_item.components.stackable then
-            stack_size = spoiled_item.components.stackable:StackSize()
-            print("  -> Stack size:", stack_size)
-        end
-
-        -- Remove the spoiled item from the container
-        inst.components.container:RemoveItemBySlot(slot)
-
-        -- Spawn nightmare fuel for each item in the stack
-        for i = 1, stack_size do
-            local nightmare_fuel = SpawnPrefab("nightmarefuel")
-            if nightmare_fuel then
-                inst.components.container:GiveItem(nightmare_fuel, slot)
-                print("Successfully added nightmare fuel", i, "of", stack_size)
-            end
-        end
-
-        -- Remove the original spoiled item
-        spoiled_item:Remove()
-    else
-        print("ERROR: Could not find slot for spoiled item")
+-- Anything that would turn into Rot turns into Nightmare Fuel instead. Items that turn into something else
+-- (fermented Growth Formula, Moon Shards, Spoiled Fish...) keep their normal result.
+-- Vanilla reads onperishreplacement right after this event, and handles the stack size and the slot.
+local function OnItemPerished(item)
+    local perishable = item.components.perishable
+    if perishable.onperishreplacement == "spoiled_food" then
+        perishable.onperishreplacement = "nightmarefuel"
     end
 end
 
--- When an item is ADDED to the backpack
+-- Also fires for the saved items when the world is loaded.
 local function OnItemGet(inst, data)
-    if data and data.item then
-        local item = data.item
-        print("Item added to shadow pouch:", data.item.prefab, "in slot", data.slot)
-
-        -- Only watch items that can spoil
-        if item.components.perishable then
-            print("  -> This item can spoil, setting up watcher")
-
-            -- Store the actual function so that it can be removed later
-            local perish_function = function(it)
-                print("  -> Item perished in shadow pouch:", it.prefab)
-                ReplaceWithNightmareFuel(inst, it)
-            end
-
-            -- Mark that the item is being watched and store it
-            item.shadow_pouch_watcher = perish_function
-
-            -- Listen for when this item spoils
-            inst:ListenForEvent("perished", perish_function, item)
-        else
-            print("  -> This item cannot spoil, ignoring")
-        end
+    if data and data.item and data.item.components.perishable then
+        inst:ListenForEvent("perished", OnItemPerished, data.item)
     end
 end
 
--- When an item is REMOVED from the backpack
 local function OnItemLose(inst, data)
     if data and data.prev_item then
-        local item = data.prev_item
-        print("Item removed from shadow pouch:", data.prev_item.prefab, "from slot", data.slot)
-
-        -- Clean up if item is being watched
-        if item.shadow_pouch_watcher then
-            print("  -> Removing spoilage watcher")
-            inst:RemoveEventCallback("perished", item.shadow_pouch_watcher, item)
-            item.shadow_pouch_watcher = nil
-        end
-    end
-end
-
--- Set up spoilage watching for ALL items already in backpack
-local function SetupSpoilageWatching(inst)
-    print("Setting up spoilage watching for all items")
-
-    for slot = 1, inst.components.container:GetNumSlots() do
-        local item = inst.components.container:GetItemInSlot(slot)
-        if item and item.components.perishable and not item.shadow_pouch_watcher then
-            print("Watching existing item:", item.prefab, "in slot", slot)
-
-            local perish_function = function(it)
-                print("Existing item perished:", it.prefab)
-                ReplaceWithNightmareFuel(inst, it)
-            end
-
-            item.shadow_pouch_watcher = perish_function
-            inst:ListenForEvent("perished", perish_function, item)
-        end
+        inst:RemoveEventCallback("perished", OnItemPerished, data.prev_item)
     end
 end
 
@@ -160,10 +81,6 @@ local function SetShadowPouch()
         owner.AnimState:OverrideSymbol("swap_body", "shadow_pouch", "backpack")
         owner.AnimState:Show("BACKPACK")
         inst.components.container:Open(owner)
-
-        inst:DoTaskInTime(0.1, function()
-            SetupSpoilageWatching(inst)
-        end)
     end)
 
     inst.components.equippable:SetOnUnequip(function(inst, owner)

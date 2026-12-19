@@ -251,6 +251,23 @@ function apply_hooks(inst)
     return inst
 end
 
+-- Runs the real pouch prefab with just enough engine around it.
+function new_pouch(name)
+    local function Anything()
+        return setmetatable({}, { __index = function() return function() end end })
+    end
+    Asset = function() end
+    MakeInventoryPhysics = function() end
+    Prefab = function(_, fn) return fn end
+    CreateEntity = function()
+        local inst = new_entity(name)
+        inst.entity, inst.AnimState = Anything(), Anything()
+        function inst:AddComponent(n) self.components[n] = Anything() end
+        return inst
+    end
+    return require("prefabs/" .. name)()
+end
+
 -- A Wilson with the given skills active.
 function new_wilson(...)
     local w = new_entity("wilson")
