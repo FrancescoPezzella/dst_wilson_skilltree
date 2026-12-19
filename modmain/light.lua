@@ -71,11 +71,22 @@ local function WilsonLightRefuelBonus(inst, item, target)
     return 1
 end
 
--- Torch Throw: double launch distance and halve burn rate when thrown (causes a fun unintended side effect)
+-- Torch Toss: halve the burn rate while the torch is on the ground, and double the launch speed. The torch
+-- still lands on the same spot, but flies there in a much higher arc (a fun unintended side effect).
 -- Torch Specialist: apply expanded radius (TUNING.SKILLS.WILSON_TORCH_6 value) when wilson_torch_3 is active,
 -- since we only use one skill node but want both vanilla effects.
 AddPrefabPostInit("torch", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
+
+    -- Stacks multiplicatively with the "wilsonskill" modifier of vanilla.
+    local function SetTossBurnRate(on)
+        if not inst.components.fueled then return end
+        if on then
+            inst.components.fueled.rate_modifiers:SetModifier(inst, 0.5, "wilson_torch_7")
+        else
+            inst.components.fueled.rate_modifiers:RemoveModifier(inst, "wilson_torch_7")
+        end
+    end
 
     local cp = inst.components.complexprojectile
     local orig_Launch = cp.Launch
@@ -93,19 +104,32 @@ AddPrefabPostInit("torch", function(inst)
 
         self.horizontalSpeed = orig_speed
 
-        -- Stacks multiplicatively with the "wilsonskill" modifier set by vanilla OnThrown
-        if has_skill and inst.components.fueled then
-            inst.components.fueled.rate_modifiers:SetModifier(inst, 0.5, "wilson_torch_7")
+        -- inst.thrower is set by vanilla OnThrown. Vanilla saves it with the torch and clears it on pickup,
+        -- so storing our effects in it keeps them when the world is loaded again.
+        if has_skill then
+            SetTossBurnRate(true)
+            if inst.thrower then inst.thrower.wilson_torch_7 = true end
         end
 
         -- Apply expanded radius for Torch Specialist (IgniteTossed already ran, override brightness now)
         local stu = attacker and attacker.components.skilltreeupdater
-        if stu and stu:IsActivated("wilson_torch_3") and inst.fires then
-            for _, fx in ipairs(inst.fires) do
+        if stu and stu:IsActivated("wilson_torch_3") then
+            if inst.thrower then inst.thrower.brightnessmod = GLOBAL.TUNING.SKILLS.WILSON_TORCH_6 end
+            for _, fx in ipairs(inst.fires or {}) do
                 fx:SetLightRange(GLOBAL.TUNING.SKILLS.WILSON_TORCH_6)
             end
         end
     end
+
+    -- Vanilla OnLoad already restores the radius from inst.thrower.
+    local orig_OnLoad = inst.OnLoad
+    inst.OnLoad = function(inst, ...)
+        if orig_OnLoad then orig_OnLoad(inst, ...) end
+        if inst.thrower and inst.thrower.wilson_torch_7 then SetTossBurnRate(true) end
+    end
+
+    -- Also fires when the torch is equipped straight from the ground.
+    inst:ListenForEvent("onputininventory", function() SetTossBurnRate(false) end)
 
     local function ApplyTorch3Radius(owner)
         if owner

@@ -208,7 +208,7 @@ function snapshot()
 end
 
 -- Fake entities ---------------------------------------------------------------------
-local function Modifiers()
+function Modifiers()
     local m = { values = {} }
     function m:SetModifier(_, v, key) self.values[key] = v end
     function m:RemoveModifier(_, key) self.values[key] = nil end

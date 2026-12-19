@@ -29,6 +29,42 @@ T["Efficient Illumination halves the cost and restores it"] = function()
     AllRecipes.torch = nil
 end
 
+-- A torch that behaves like vanilla: OnThrown fills inst.thrower, OnLoad restores it.
+local function new_torch()
+    local torch = new_entity("torch")
+    torch.components.fueled = { rate_modifiers = Modifiers() }
+    torch.components.complexprojectile = {
+        horizontalSpeed = 15,
+        Launch = function(self, _, attacker)
+            torch.launch_speed = self.horizontalSpeed
+            torch.thrower = attacker and { fuelmod = 1, brightnessmod = 1 } or nil
+        end,
+    }
+    torch._onskillrefresh = function() end
+    torch.OnLoad = function(inst, data) inst.thrower = data.thrower end
+    return apply_hooks(torch)
+end
+
+T["Torch Toss only saves fuel on the ground"] = function()
+    local torch = new_torch()
+    local rate = torch.components.fueled.rate_modifiers.values
+    torch.components.complexprojectile:Launch({}, new_wilson())
+    assert_equal(rate.wilson_torch_7, nil, "without skill")
+
+    torch.components.complexprojectile:Launch({}, new_wilson("wilson_torch_7", "wilson_torch_3"))
+    assert_equal(torch.launch_speed, 30, "launch speed")
+    assert_equal(torch.components.complexprojectile.horizontalSpeed, 15, "speed is restored")
+    assert_equal(rate.wilson_torch_7, 0.5, "on the ground")
+
+    local loaded = new_torch()
+    loaded:OnLoad({ thrower = torch.thrower })
+    assert_equal(loaded.components.fueled.rate_modifiers.values.wilson_torch_7, 0.5, "on the ground after loading")
+    assert_equal(loaded.thrower.brightnessmod, TUNING.SKILLS.WILSON_TORCH_6, "radius after loading")
+
+    torch:PushEvent("onputininventory", {})
+    assert_equal(rate.wilson_torch_7, nil, "after picking it up")
+end
+
 T["Masterful Refueling only applies to light sources"] = function()
     local w = new_wilson("wilson_light_refuel")
     local bonus = w.components.fuelmaster.bonusfn
