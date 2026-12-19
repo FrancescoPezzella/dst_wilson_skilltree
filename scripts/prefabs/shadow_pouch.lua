@@ -49,7 +49,7 @@ local function SetShadowPouch()
     inst:AddTag("shadow_pouch")
     inst:AddTag("backpack") -- This makes it behave like other backpacks
     inst:AddTag("spoiler")  -- This makes food spoil quicker
-    inst:AddTag("shadow")
+    -- No "shadow" tag: vanilla uses it for shadow creatures, so Gestalts would flee from the pouch.
 
     inst.entity:SetPristine()
 
