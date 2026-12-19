@@ -1,4 +1,5 @@
-local STRINGS    = GLOBAL.STRINGS
+local STRINGS     = GLOBAL.STRINGS
+local Inclination = require("wilson_rework/inclination")
 
 -- Tuning van Scientist/Survivalist
 GLOBAL.TUNING.SKILLS.WILSON = GLOBAL.TUNING.SKILLS.WILSON or {}
@@ -26,31 +27,11 @@ STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC  =
 ----------------------------------------------------------------------------------
 -- Scientist / Survivalist
 ----------------------------------------------------------------------------------
-local function WilsonGetScientistScore(inst)
-    return inst.components.skilltreeupdater:CountSkillTag("scientist") * 1.5
-end
-
-local function WilsonGetSurvivalistScore(inst)
-    return inst.components.skilltreeupdater:CountSkillTag("survivalist")
-end
-
 local function WilsonGetInclination(inst)
-    local sci  = WilsonGetScientistScore(inst)
-    local sur  = WilsonGetSurvivalistScore(inst)
-    local diff = sci - sur
-    local stu  = inst.components.skilltreeupdater
-    local affinitytype = stu and (
-        stu:IsActivated("wilson_allegiance_shadow") and "shadow" or
-        stu:IsActivated("wilson_allegiance_lunar")  and "lunar"  or nil
-    )
-    if affinitytype then
-        if diff < 0 then diff = diff - 1
-        elseif diff > 0 then diff = diff + 1 end
-    end
-    if math.abs(diff) >= GLOBAL.TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD then
-        return diff > 0 and "scientist" or "survivalist"
-    end
-    return nil
+    local stu      = inst.components.skilltreeupdater
+    local affinity = Inclination.GetAffinity(function(id) return stu:IsActivated(id) end)
+    return Inclination.GetResult(Inclination.GetDiff(
+        stu:CountSkillTag("scientist"), stu:CountSkillTag("survivalist"), affinity))
 end
 
 local function WilsonApplySurvivalistBonus(inst, on)
