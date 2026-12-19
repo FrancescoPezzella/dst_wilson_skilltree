@@ -106,31 +106,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC     =
 ----------------------------------------------------------------------------------
 -- Alchemy
 ----------------------------------------------------------------------------------
-local DISABLED_SKILL                                 = "wilson_alchemy_disabled"
-local function SetIngredients(recname, ingredients)
-    local r = AllRecipes[recname]
-    if r then r.ingredients = ingredients end
-end
-local function SetBuilderSkill(recname, skill)
-    local r = AllRecipes[recname]
-    if r then r.builder_skill = skill end
-end
-local function DisableRecipe(recname)
-    SetBuilderSkill(recname, DISABLED_SKILL)
-    -- Removes from CRAFTING_FILTERS.CHARACTER.recipes AND rebuilds default_sort_values
-    -- (table.invert of the array). Doing the array removal by hand and skipping that
-    -- rebuild is what caused recipes re-registered under the same name, and any recipe
-    -- added afterward, to get scrambled/colliding sort positions in the crafting menu.
-    RemoveRecipeFromFilter(recname, "CHARACTER")
-end
-local function AddTransmute(name, ingredients, builder_skill, product, image)
-    AddRecipe2(name, ingredients, GLOBAL.TECH.NONE, {
-        product       = product,
-        image         = image or (product .. ".tex"),
-        builder_skill = builder_skill,
-        description   = name,
-    }, { "CHARACTER" })
-end
+modimport("modmain/recipe_helpers")
 
 -- Disabled vanilla transmute recipes not used in this mod
 DisableRecipe("transmute_purplegem")
