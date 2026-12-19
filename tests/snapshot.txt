@@ -1,0 +1,554 @@
+# Assets
+IMAGE images/skilltree/wilson_skilltree.tex
+ATLAS images/skilltree/wilson_skilltree.xml
+IMAGE images/skilltree/icon-lightfooted.tex
+ATLAS images/skilltree/icon-lightfooted.xml
+IMAGE images/skilltree/icon-efficient-illumination.tex
+ATLAS images/skilltree/icon-efficient-illumination.xml
+IMAGE images/skilltree/icon-refueling.tex
+ATLAS images/skilltree/icon-refueling.xml
+IMAGE images/skilltree/icon-boss-deerclops.tex
+ATLAS images/skilltree/icon-boss-deerclops.xml
+IMAGE images/skilltree/icon-boss-moose.tex
+ATLAS images/skilltree/icon-boss-moose.xml
+IMAGE images/skilltree/icon-shaven.tex
+ATLAS images/skilltree/icon-shaven.xml
+IMAGE images/skilltree/icon-beast.tex
+ATLAS images/skilltree/icon-beast.xml
+IMAGE images/skilltree/icon-goop.tex
+ATLAS images/skilltree/icon-goop.xml
+IMAGE images/skilltree/icon-chilly.tex
+ATLAS images/skilltree/icon-chilly.xml
+IMAGE images/skilltree/icon-survival.tex
+ATLAS images/skilltree/icon-survival.xml
+IMAGE images/skilltree/wilson_scientist.tex
+ATLAS images/skilltree/wilson_scientist.xml
+IMAGE images/skilltree/wilson_survivalist.tex
+ATLAS images/skilltree/wilson_survivalist.xml
+IMAGE images/skilltree/shadow_pouch_wilson.tex
+ATLAS images/skilltree/shadow_pouch_wilson.xml
+IMAGE images/skilltree/lunar_pouch_wilson.tex
+ATLAS images/skilltree/lunar_pouch_wilson.xml
+ATLAS images/shadow_pouch.xml
+IMAGE images/shadow_pouch.tex
+ATLAS images/inventoryimages/shadow_pouch_smol.xml
+IMAGE images/inventoryimages/shadow_pouch_smol.tex
+ANIM anim/shadow_pouch.zip
+ATLAS images/lunar_pouch.xml
+IMAGE images/lunar_pouch.tex
+ATLAS images/inventoryimages/lunar_pouch_smol.xml
+IMAGE images/inventoryimages/lunar_pouch_smol.tex
+ANIM anim/lunar_pouch.zip
+PREFAB shadow_pouch
+PREFAB lunar_pouch
+BG images/skilltree/wilson_skilltree.xml
+# Craftingvolgorde
+transmute_log
+transmute_twigs
+transmute_bluegem
+transmute_redgem
+transmute_orangegem
+transmute_yellowgem
+transmute_greengem
+transmute_opalpreciousgem
+transmute_beefalowool
+transmute_boneshard
+transmute_nitre
+transmute_marble
+transmute_manrabbit_tail
+transmute_walrus_tusk
+transmute_steelwool
+transmute_livinglog
+transmute_meat
+transmute_smallmeat
+transmute_drumstick
+transmute_moonbutterflywings
+transmute_glommerfuel_from_glommerwings
+transmute_milkywhites
+transmute_bearger_fur_to_deerclops_eyeball
+transmute_deerclops_eyeball_to_goose_feather
+transmute_malbatross_feather_from_goose
+transmute_goose_feather_to_dragon_scales
+transmute_dragon_scales_to_bearger_fur
+transmute_goose_feather_from_malbatross
+transmute_horrorfuel
+transmute_dreadstone
+transmute_purebrilliance
+transmute_horrorfuel_from_nightmarefuel
+transmute_moonglass_charged_from_moonglass
+shadow_pouch
+lunar_pouch
+# Recepten
+lunar_pouch <- 2xpurebrilliance+4xmoonrock+2xnitre | atlas=images/inventoryimages/lunar_pouch_smol.xml builder_tag=lunar_pouch_crafter image=lunar_pouch_smol.tex tech=NONE
+shadow_pouch <- 2xhorrorfuel+1xlivinglog+2xnitre | atlas=images/inventoryimages/shadow_pouch_smol.xml builder_tag=shadow_pouch_crafter image=shadow_pouch_smol.tex tech=NONE
+transmute_beardhair <- 2xbeefalowool | builder_skill=wilson_alchemy_disabled description=transmute_beardhair image=beardhair.tex product=beardhair tech=NONE
+transmute_bearger_fur_to_deerclops_eyeball <- 1xbearger_fur | builder_skill=wilson_alchemy_8 description=transmute_bearger_fur_to_deerclops_eyeball image=deerclops_eyeball.tex product=deerclops_eyeball tech=NONE
+transmute_beefalowool <- 2xbeardhair | builder_skill=wilson_alchemy_9 description=transmute_beefalowool image=beefalowool.tex product=beefalowool tech=NONE
+transmute_bluegem <- 1xredgem | builder_skill=wilson_alchemy_2 description=transmute_bluegem image=bluegem.tex product=bluegem tech=NONE
+transmute_boneshard <- 2xhoundstooth | builder_skill=wilson_alchemy_10 description=transmute_boneshard image=boneshard.tex product=boneshard tech=NONE
+transmute_cutstone <- 1xmarble | builder_skill=wilson_alchemy_disabled description=transmute_cutstone image=cutstone.tex product=cutstone tech=NONE
+transmute_deerclops_eyeball_to_goose_feather <- 1xdeerclops_eyeball | builder_skill=wilson_alchemy_8 description=transmute_deerclops_eyeball_to_goose_feather image=goose_feather.tex numtogive=10 product=goose_feather tech=NONE
+transmute_dragon_scales_to_bearger_fur <- 1xdragon_scales | builder_skill=wilson_alchemy_10 description=transmute_dragon_scales_to_bearger_fur image=bearger_fur.tex product=bearger_fur tech=NONE
+transmute_dreadstone <- 2xhorrorfuel | builder_skill=wilson_allegiance_shadow description=transmute_dreadstone image=dreadstone.tex product=dreadstone tech=NONE
+transmute_drumstick <- 2xfroglegs | builder_skill=wilson_alchemy_4 description=transmute_drumstick image=drumstick.tex product=drumstick tech=NONE
+transmute_flint <- 3xrocks | builder_skill=wilson_alchemy_disabled description=transmute_flint image=flint.tex product=flint tech=NONE
+transmute_glommerfuel_from_glommerwings <- 1xglommerwings | builder_skill=wilson_alchemy_9 description=transmute_glommerfuel_from_glommerwings image=glommerfuel.tex numtogive=2 product=glommerfuel tech=NONE
+transmute_goldnugget <- 3xnitre | builder_skill=wilson_alchemy_disabled description=transmute_goldnugget image=goldnugget.tex product=goldnugget tech=NONE
+transmute_goose_feather_from_malbatross <- 1xmalbatross_feather | builder_skill=wilson_alchemy_10 description=transmute_goose_feather_from_malbatross image=goose_feather.tex numtogive=2 product=goose_feather tech=NONE
+transmute_goose_feather_to_dragon_scales <- 10xgoose_feather | builder_skill=wilson_alchemy_10 description=transmute_goose_feather_to_dragon_scales image=dragon_scales.tex product=dragon_scales tech=NONE
+transmute_greengem <- 2xyellowgem | builder_skill=wilson_alchemy_5 description=transmute_greengem image=greengem.tex product=greengem tech=NONE
+transmute_horrorfuel <- 1xdreadstone | builder_skill=wilson_allegiance_shadow description=transmute_horrorfuel image=horrorfuel.tex numtogive=2 product=horrorfuel tech=NONE
+transmute_horrorfuel_from_nightmarefuel <- 8xnightmarefuel | builder_skill=wilson_allegiance_shadow description=transmute_horrorfuel_from_nightmarefuel image=horrorfuel.tex product=horrorfuel tech=NONE
+transmute_houndstooth <- 2xboneshard | builder_skill=wilson_alchemy_disabled description=transmute_houndstooth image=houndstooth.tex product=houndstooth tech=NONE
+transmute_livinglog <- 20xlog | builder_skill=wilson_alchemy_7 description=transmute_livinglog image=livinglog.tex product=livinglog tech=NONE
+transmute_log <- 2xtwigs | builder_skill=wilson_alchemy_1 description=transmute_log image=log.tex product=log tech=NONE
+transmute_malbatross_feather_from_goose <- 2xgoose_feather | builder_skill=wilson_alchemy_8 description=transmute_malbatross_feather_from_goose image=malbatross_feather.tex product=malbatross_feather tech=NONE
+transmute_manrabbit_tail <- 2xcarrot | builder_skill=wilson_alchemy_3 description=transmute_manrabbit_tail image=manrabbit_tail.tex product=manrabbit_tail tech=NONE
+transmute_marble <- 1xcutstone | builder_skill=wilson_alchemy_3 description=transmute_marble image=marble.tex product=marble tech=NONE
+transmute_meat <- 2xmonstermeat | builder_skill=wilson_alchemy_4 description=transmute_meat image=meat.tex product=meat tech=NONE
+transmute_milkywhites <- 2xslurtleslime | builder_skill=wilson_alchemy_9 description=transmute_milkywhites image=milkywhites.tex product=milkywhites tech=NONE
+transmute_moonbutterflywings <- 2xbutterflywings | builder_skill=wilson_alchemy_9 description=transmute_moonbutterflywings image=moonbutterflywings.tex product=moonbutterflywings tech=NONE
+transmute_moonglass_charged <- 1xpurebrilliance | builder_skill=wilson_alchemy_disabled description=transmute_moonglass_charged image=moonglass_charged.tex numtogive=2 product=moonglass_charged tech=NONE
+transmute_moonglass_charged_from_moonglass <- 3xmoonglass | builder_skill=wilson_allegiance_lunar description=transmute_moonglass_charged_from_moonglass image=moonglass_charged.tex product=moonglass_charged tech=NONE
+transmute_moonrocknugget <- 2xmarble | builder_skill=wilson_alchemy_disabled description=transmute_moonrocknugget image=moonrocknugget.tex product=moonrocknugget tech=NONE
+transmute_nightmarefuel <- 1xhorrorfuel | builder_skill=wilson_alchemy_disabled description=transmute_nightmarefuel image=nightmarefuel.tex numtogive=2 product=nightmarefuel tech=NONE
+transmute_nitre <- 2xgoldnugget | builder_skill=wilson_alchemy_3 description=transmute_nitre image=nitre.tex product=nitre tech=NONE
+transmute_opalpreciousgem <- 1xyellowgem+1xorangegem+1xgreengem+1xpurplegem+1xredgem+1xbluegem | builder_skill=wilson_alchemy_5 description=transmute_opalpreciousgem image=opalpreciousgem.tex product=opalpreciousgem tech=NONE
+transmute_orangegem <- 2xpurplegem | builder_skill=wilson_alchemy_2 description=transmute_orangegem image=orangegem.tex product=orangegem tech=NONE
+transmute_poop <- 6xspoiled_food | builder_skill=wilson_alchemy_disabled description=transmute_poop image=poop.tex product=poop tech=NONE
+transmute_purebrilliance <- 2xmoonglass_charged | builder_skill=wilson_allegiance_lunar description=transmute_purebrilliance image=purebrilliance.tex product=purebrilliance tech=NONE
+transmute_purplegem <- 1xbluegem+1xredgem | builder_skill=wilson_alchemy_disabled description=transmute_purplegem image=purplegem.tex product=purplegem tech=NONE
+transmute_redgem <- 1xbluegem | builder_skill=wilson_alchemy_2 description=transmute_redgem image=redgem.tex product=redgem tech=NONE
+transmute_rocks <- 2xflint | builder_skill=wilson_alchemy_disabled description=transmute_rocks image=rocks.tex product=rocks tech=NONE
+transmute_smallmeat <- 1xmeat | builder_skill=wilson_alchemy_4 description=transmute_smallmeat image=smallmeat.tex numtogive=2 product=smallmeat tech=NONE
+transmute_steelwool <- 1xpigskin+2xbeardhair | builder_skill=wilson_alchemy_7 description=transmute_steelwool image=steelwool.tex product=steelwool tech=NONE
+transmute_twigs <- 1xlog | builder_skill=wilson_alchemy_1 description=transmute_twigs image=twigs.tex numtogive=2 product=twigs tech=NONE
+transmute_walrus_tusk <- 1xlightninggoathorn | builder_skill=wilson_alchemy_7 description=transmute_walrus_tusk image=walrus_tusk.tex product=walrus_tusk tech=NONE
+transmute_yellowgem <- 2xorangegem | builder_skill=wilson_alchemy_5 description=transmute_yellowgem image=yellowgem.tex product=yellowgem tech=NONE
+# Hooks
+class widgets/redux/craftingmenu_ingredients
+component beard
+prefab beard_sack_1
+prefab beard_sack_2
+prefab beard_sack_3
+prefab glommerfuel
+prefab milkywhites
+prefab moondial
+prefab nightmare_timepiece
+prefab phlegm
+prefab resurrectionstatue
+prefab torch
+prefab wilson
+# Containers
+shadow_pouch.issidewidget = true
+shadow_pouch.openlimit = 1
+shadow_pouch.type = pack
+shadow_pouch.widget.animbank = bank
+shadow_pouch.widget.animbuild = build
+shadow_pouch.widget.pos.x = -5
+shadow_pouch.widget.pos.y = -50
+shadow_pouch.widget.pos.z = 0
+lunar_pouch.issidewidget = true
+lunar_pouch.openlimit = 1
+lunar_pouch.type = pack
+lunar_pouch.widget.animbank = bank
+lunar_pouch.widget.animbuild = build
+lunar_pouch.widget.pos.x = -5
+lunar_pouch.widget.pos.y = -50
+lunar_pouch.widget.pos.z = 0
+lunar_pouch.widget.slotpos.1.x = -162
+lunar_pouch.widget.slotpos.1.y = 170
+lunar_pouch.widget.slotpos.1.z = 0
+lunar_pouch.widget.slotpos.10.x = -87
+lunar_pouch.widget.slotpos.10.y = -130
+lunar_pouch.widget.slotpos.10.z = 0
+lunar_pouch.widget.slotpos.2.x = -87
+lunar_pouch.widget.slotpos.2.y = 170
+lunar_pouch.widget.slotpos.2.z = 0
+lunar_pouch.widget.slotpos.3.x = -162
+lunar_pouch.widget.slotpos.3.y = 95
+lunar_pouch.widget.slotpos.3.z = 0
+lunar_pouch.widget.slotpos.4.x = -87
+lunar_pouch.widget.slotpos.4.y = 95
+lunar_pouch.widget.slotpos.4.z = 0
+lunar_pouch.widget.slotpos.5.x = -162
+lunar_pouch.widget.slotpos.5.y = 20
+lunar_pouch.widget.slotpos.5.z = 0
+lunar_pouch.widget.slotpos.6.x = -87
+lunar_pouch.widget.slotpos.6.y = 20
+lunar_pouch.widget.slotpos.6.z = 0
+lunar_pouch.widget.slotpos.7.x = -162
+lunar_pouch.widget.slotpos.7.y = -55
+lunar_pouch.widget.slotpos.7.z = 0
+lunar_pouch.widget.slotpos.8.x = -87
+lunar_pouch.widget.slotpos.8.y = -55
+lunar_pouch.widget.slotpos.8.z = 0
+lunar_pouch.widget.slotpos.9.x = -162
+lunar_pouch.widget.slotpos.9.y = -130
+lunar_pouch.widget.slotpos.9.z = 0
+# Tuning
+TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD = 3
+TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE = 0.1
+TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY = -10
+TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS = 25
+TUNING.SKILLS.WILSON_TORCH_3 = 0.5
+# Teksten
+STRINGS.NAMES.LUNAR_POUCH = Lunar Pouch
+STRINGS.NAMES.SHADOW_POUCH = Shadow Pouch
+STRINGS.RECIPE_DESC.LUNAR_POUCH = A celestial pouch blessed by the moon.
+STRINGS.RECIPE_DESC.SHADOW_POUCH = A dark pouch cursed by the shadows.
+STRINGS.RECIPE_DESC.TRANSMUTE_BEARGER_FUR_TO_DEERCLOPS_EYEBALL = Transmute Thick Fur into Deerclops Eyeball.
+STRINGS.RECIPE_DESC.TRANSMUTE_DEERCLOPS_EYEBALL_TO_GOOSE_FEATHER = Transmute Deerclops Eyeball into Down Feathers.
+STRINGS.RECIPE_DESC.TRANSMUTE_DRAGON_SCALES_TO_BEARGER_FUR = Transmute Dragonfly Scale into Thick Fur.
+STRINGS.RECIPE_DESC.TRANSMUTE_DRUMSTICK = Transmute Frog Legs into a Drumstick.
+STRINGS.RECIPE_DESC.TRANSMUTE_GLOMMERFUEL_FROM_GLOMMERWINGS = Transmute Glommer Wings into Glommer Goop.
+STRINGS.RECIPE_DESC.TRANSMUTE_GOOSE_FEATHER_FROM_MALBATROSS = Transmute a Malbatross Feather into Down Feathers.
+STRINGS.RECIPE_DESC.TRANSMUTE_GOOSE_FEATHER_TO_DRAGON_SCALES = Transmute Down Feathers into Dragonfly Scale.
+STRINGS.RECIPE_DESC.TRANSMUTE_HORRORFUEL_FROM_NIGHTMAREFUEL = Transmute Nightmare Fuel into Pure Horror.
+STRINGS.RECIPE_DESC.TRANSMUTE_LIVINGLOG = Transmute Logs into a Living Log.
+STRINGS.RECIPE_DESC.TRANSMUTE_MALBATROSS_FEATHER_FROM_GOOSE = Transmute Down Feathers into a Malbatross Feather.
+STRINGS.RECIPE_DESC.TRANSMUTE_MANRABBIT_TAIL = Transmute Carrots into a Bunny Puff.
+STRINGS.RECIPE_DESC.TRANSMUTE_MEAT = Transmute Monster Meat into Meat.
+STRINGS.RECIPE_DESC.TRANSMUTE_MILKYWHITES = Transmute Slurtle Slime into Milky Whites.
+STRINGS.RECIPE_DESC.TRANSMUTE_MOONBUTTERFLYWINGS = Transmute Butterfly Wings into Moon Moth Wings.
+STRINGS.RECIPE_DESC.TRANSMUTE_MOONGLASS_CHARGED_FROM_MOONGLASS = Transmute Moon Shards into Infused Moon Shards.
+STRINGS.RECIPE_DESC.TRANSMUTE_NITRE = Transmute Gold Nuggets into Nitre.
+STRINGS.RECIPE_DESC.TRANSMUTE_ORANGEGEM = Transmute Purple Gems into an Orange Gem.
+STRINGS.RECIPE_DESC.TRANSMUTE_STEELWOOL = Transmute Pig Skin and Beard Hair into Steel Wool.
+STRINGS.RECIPE_DESC.TRANSMUTE_WALRUS_TUSK = Transmute a Volt Goat Horn into a Walrus Tusk.
+STRINGS.RECIPE_DESC.TRANSMUTE_YELLOWGEM = Transmute Orange Gems into a Yellow Gem.
+STRINGS.SKILLTREE.PANELS.INCLINATION = 
+STRINGS.SKILLTREE.PANELS.LIGHT = LIGHT
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_DESC = Transform 10 Down Feathers into a Dragonfly Scale.\nTransform a Dragonfly Scale into a Thick Fur.\nTransform a Malbatross Feather into 2 Down Feathers.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_TITLE = Transmute Boss II
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_DESC = Transform 2 Twigs into a Log.\nTransform a Log into 2 Twigs.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_DESC = Transform a Red Gem into a Blue Gem.\nTransform a Blue Gem into a Red Gem.\nTransform 2 Purple Gems into an Orange Gem.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_DESC = Transform 2 Gold Nuggets into Nitre.\nTransform Cut Stone into Marble.\nTransform 2 Carrots into a Bunny Puff.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_3_TITLE = Transmute Rare I
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_4_DESC = Transform 2 Monster Meat into a Meat.\nTransform a Meat into 2 Morsels.\nTransform 2 Frog Legs into a Drumstick.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_5_DESC = Transform 2 Orange Gems into a Yellow Gem.\nTransform 2 Yellow Gems into a Green Gem.\nTransform 6 Gems of different colors into an Iridescent Gem.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_LOCK_DESC = Unlock at least 3 Transmute skills to access these.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_DESC = Transform a Volt Goat Horn into a Walrus Tusk.\nTransform a Pig Skin and 2 Beard Hair into Steel Wool.\nTransform 20 Logs into a Living Log.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_TITLE = Transmute Rare II
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_DESC = Transform a Thick Fur into a Deerclops Eyeball.\nTransform a Deerclops Eyeball into 10 Down Feathers.\nTransform 2 Down Feathers into a Malbatross Feather.
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_TITLE = Transmute Boss I
+STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_DESC = Transform 2 Butterfly Wings into Moon Moth Wings.\nTransform Glommer Wings into 2 Glommer Goop.\nTransform 2 Slurtle Slime into Milky Whites.
+STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LOCK_1_DESC = Learn 10 skills to unlock.
+STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC = The Cryptic Founder will reward your curiosity with the secrets of Lunar Transmutation. Offer Pure Brilliance to the Moon God through his portal (the Moon Dial) to fight against the darkness.
+STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_DESC = The Queen will reward your loyalty with the secrets of Shadow Transmutation. Give Pure Horror to the Shadow Queen through a Thulecite Medallion to temporarily satisfy her desire and call of the shadows.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_1_LOCK_DESC = Unlock at least 3 Beard skills to access these.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_DESC = Wilson's beard provides 70% more insulation against cold.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_TITLE = Beard Insulation
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_6_DESC = Wilson's beard grows significantly faster.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_6_TITLE = Beard Growth
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_BEAST_DESC = Gain 2.5%, 5%, or 7.5% protection against physical damage based on your beard's length (stage 1/2/3).
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_BEAST_TITLE = Beast of a Man
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_DESC = Wilson's beard chills food in the beard inventory, slowing spoilage.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_TITLE = Chilly Beard
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_GOOP_DESC = Consume Glommer's Goop, Milky Whites, or Phlegm to instantly grow your beard to the next level.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_GOOP_TITLE = Five o' Clock Shadow
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_SHAVED_DESC = Shaving grants an additional 40 sanity (50 total) and 50% more Beard Hair.
+STRINGS.SKILLTREE.WILSON.WILSON_BEARD_SHAVED_TITLE = Clean Shaven
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC = Skills in the Alchemy tree lean Wilson toward Scientific mastery. Skills in the Light, Beard, and Survival trees lean him toward Survival expertise.
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE = Research Balance
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_DESC = Wilson's scientific rigor pays off! When crafting inventory items, there is a 10% chance to produce a free duplicate. This costs 10 Sanity and does not apply to Transmutations.
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_TITLE = Scientist
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC = Wilson's survival expertise grows! Maximum Health, Hunger, and Sanity are each increased by 25.
+STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_TITLE = Survivalist
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_DESC = Light tab recipes cost 50% fewer resources.
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_TITLE = Efficient Illumination
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_LOCK_2_DESC = Unlock at least 1 Light skill to access these.
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_DESC = Wilson refuels light sources (lanterns, campfires etc) 50 % more efficiently.
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_TITLE = Masterful Refueling
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC = Wilson moves 10% faster while a light item is equipped in any slot (does not stack with multiple light items).
+STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_TITLE = Light-Footed
+STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC = Craft a Lunar Pouch with 10 slots. Food spoils 50% slower and the pouch grants +2 sanity per minute while worn.
+STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE = Lunar Pouch
+STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC = Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but perished items turn into Nightmare Fuel.
+STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_TITLE = Shadow Pouch
+STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC = Attuning to a Meat Effigy costs no health. Respawn from a Meat Effigy with full health, hunger, and sanity.
+STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE = I Will Survive
+STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC = Wilson's torches burn 100% longer and emit a greatly expanded light radius.
+STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE = Torch Specialist
+STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC = Uses a scientifically formulated trajectory to always land right side up. Due to unknown reasons, Torches last twice as long when on the ground.
+# Boom
+wilson_alchemy_1.connects.1 = wilson_alchemy_2
+wilson_alchemy_1.connects.2 = wilson_alchemy_3
+wilson_alchemy_1.connects.3 = wilson_alchemy_4
+wilson_alchemy_1.group = alchemy
+wilson_alchemy_1.icon = wilson_alchemy_1
+wilson_alchemy_1.pos.1 = -180
+wilson_alchemy_1.pos.2 = 145
+wilson_alchemy_1.root = true
+wilson_alchemy_1.rpc_id = 0
+wilson_alchemy_1.tags.1 = alchemy
+wilson_alchemy_1.tags.2 = trans1
+wilson_alchemy_1.tags.3 = scientist
+wilson_alchemy_10.group = alchemy
+wilson_alchemy_10.must_have_one_of.wilson_alchemy_8 = true
+wilson_alchemy_10.pos.1 = -142
+wilson_alchemy_10.pos.2 = 17
+wilson_alchemy_10.rpc_id = 1
+wilson_alchemy_10.tags.1 = alchemy
+wilson_alchemy_10.tags.2 = scientist
+wilson_alchemy_2.connects.1 = wilson_alchemy_5
+wilson_alchemy_2.group = alchemy
+wilson_alchemy_2.icon = wilson_alchemy_gem_2
+wilson_alchemy_2.must_have_one_of.wilson_alchemy_1 = true
+wilson_alchemy_2.pos.1 = -180
+wilson_alchemy_2.pos.2 = 105
+wilson_alchemy_2.rpc_id = 2
+wilson_alchemy_2.tags.1 = alchemy
+wilson_alchemy_2.tags.2 = trans1
+wilson_alchemy_2.tags.3 = scientist
+wilson_alchemy_3.connects.1 = wilson_alchemy_7
+wilson_alchemy_3.group = alchemy
+wilson_alchemy_3.icon = wilson_alchemy_ore_2
+wilson_alchemy_3.must_have_one_of.wilson_alchemy_1 = true
+wilson_alchemy_3.pos.1 = -218
+wilson_alchemy_3.pos.2 = 105
+wilson_alchemy_3.rpc_id = 3
+wilson_alchemy_3.tags.1 = alchemy
+wilson_alchemy_3.tags.2 = trans1
+wilson_alchemy_3.tags.3 = scientist
+wilson_alchemy_4.connects.1 = wilson_alchemy_9
+wilson_alchemy_4.group = alchemy
+wilson_alchemy_4.icon = wilson_alchemy_iky_2
+wilson_alchemy_4.must_have_one_of.wilson_alchemy_1 = true
+wilson_alchemy_4.pos.1 = -142
+wilson_alchemy_4.pos.2 = 105
+wilson_alchemy_4.rpc_id = 4
+wilson_alchemy_4.tags.1 = alchemy
+wilson_alchemy_4.tags.2 = trans1
+wilson_alchemy_4.tags.3 = scientist
+wilson_alchemy_5.group = alchemy
+wilson_alchemy_5.icon = wilson_alchemy_gem_3
+wilson_alchemy_5.must_have_one_of.wilson_alchemy_2 = true
+wilson_alchemy_5.pos.1 = -180
+wilson_alchemy_5.pos.2 = 67
+wilson_alchemy_5.rpc_id = 5
+wilson_alchemy_5.tags.1 = alchemy
+wilson_alchemy_5.tags.2 = trans1
+wilson_alchemy_5.tags.3 = scientist
+wilson_alchemy_6.connects.1 = wilson_alchemy_8
+wilson_alchemy_6.group = alchemy
+wilson_alchemy_6.pos.1 = -218
+wilson_alchemy_6.pos.2 = 17
+wilson_alchemy_6.root = true
+wilson_alchemy_6.tags.1 = alchemy
+wilson_alchemy_6.tags.2 = lock
+wilson_alchemy_7.group = alchemy
+wilson_alchemy_7.icon = wilson_alchemy_ore_3
+wilson_alchemy_7.must_have_one_of.wilson_alchemy_3 = true
+wilson_alchemy_7.pos.1 = -218
+wilson_alchemy_7.pos.2 = 67
+wilson_alchemy_7.rpc_id = 6
+wilson_alchemy_7.tags.1 = alchemy
+wilson_alchemy_7.tags.2 = trans1
+wilson_alchemy_7.tags.3 = scientist
+wilson_alchemy_8.connects.1 = wilson_alchemy_10
+wilson_alchemy_8.group = alchemy
+wilson_alchemy_8.must_have_one_of.wilson_alchemy_6 = true
+wilson_alchemy_8.pos.1 = -180
+wilson_alchemy_8.pos.2 = 17
+wilson_alchemy_8.rpc_id = 7
+wilson_alchemy_8.tags.1 = alchemy
+wilson_alchemy_8.tags.2 = scientist
+wilson_alchemy_9.group = alchemy
+wilson_alchemy_9.icon = wilson_alchemy_iky_3
+wilson_alchemy_9.must_have_one_of.wilson_alchemy_4 = true
+wilson_alchemy_9.pos.1 = -142
+wilson_alchemy_9.pos.2 = 67
+wilson_alchemy_9.rpc_id = 8
+wilson_alchemy_9.tags.1 = alchemy
+wilson_alchemy_9.tags.2 = trans1
+wilson_alchemy_9.tags.3 = scientist
+wilson_allegiance_lock_2.connects.1 = wilson_allegiance_shadow
+wilson_allegiance_lock_2.group = allegiance
+wilson_allegiance_lock_2.pos.1 = 184
+wilson_allegiance_lock_2.pos.2 = 145
+wilson_allegiance_lock_2.root = true
+wilson_allegiance_lock_2.tags.1 = allegiance
+wilson_allegiance_lock_2.tags.2 = lock
+wilson_allegiance_lock_3.connects.1 = wilson_allegiance_lunar
+wilson_allegiance_lock_3.group = allegiance
+wilson_allegiance_lock_3.pos.1 = 228
+wilson_allegiance_lock_3.pos.2 = 145
+wilson_allegiance_lock_3.root = true
+wilson_allegiance_lock_3.tags.1 = allegiance
+wilson_allegiance_lock_3.tags.2 = lock
+wilson_allegiance_lunar.connects.1 = wilson_lunar_pouch
+wilson_allegiance_lunar.group = allegiance
+wilson_allegiance_lunar.icon = wilson_favor_lunar
+wilson_allegiance_lunar.locks.1 = wilson_allegiance_lock_3
+wilson_allegiance_lunar.must_have_all_of.wilson_allegiance_lock_3 = true
+wilson_allegiance_lunar.must_have_one_of.wilson_allegiance_lock_3 = true
+wilson_allegiance_lunar.pos.1 = 228
+wilson_allegiance_lunar.pos.2 = 101
+wilson_allegiance_lunar.rpc_id = 9
+wilson_allegiance_lunar.tags.1 = allegiance
+wilson_allegiance_lunar.tags.2 = lunar
+wilson_allegiance_lunar.tags.3 = lunar_favor
+wilson_allegiance_shadow.connects.1 = wilson_shadow_pouch
+wilson_allegiance_shadow.group = allegiance
+wilson_allegiance_shadow.icon = wilson_favor_shadow
+wilson_allegiance_shadow.locks.1 = wilson_allegiance_lock_2
+wilson_allegiance_shadow.must_have_all_of.wilson_allegiance_lock_2 = true
+wilson_allegiance_shadow.must_have_one_of.wilson_allegiance_lock_2 = true
+wilson_allegiance_shadow.pos.1 = 184
+wilson_allegiance_shadow.pos.2 = 101
+wilson_allegiance_shadow.rpc_id = 10
+wilson_allegiance_shadow.tags.1 = allegiance
+wilson_allegiance_shadow.tags.2 = shadow
+wilson_allegiance_shadow.tags.3 = shadow_favor
+wilson_beard_3.group = beard
+wilson_beard_3.icon = wilson_beard_insulation_3
+wilson_beard_3.pos.1 = 47
+wilson_beard_3.pos.2 = 130
+wilson_beard_3.root = true
+wilson_beard_3.rpc_id = 11
+wilson_beard_3.tags.1 = beard
+wilson_beard_3.tags.2 = beard1
+wilson_beard_3.tags.3 = survivalist
+wilson_beard_6.group = beard
+wilson_beard_6.icon = wilson_beard_speed_3
+wilson_beard_6.pos.1 = 85
+wilson_beard_6.pos.2 = 130
+wilson_beard_6.root = true
+wilson_beard_6.rpc_id = 12
+wilson_beard_6.tags.1 = beard
+wilson_beard_6.tags.2 = beard1
+wilson_beard_6.tags.3 = survivalist
+wilson_beard_7.connects.1 = wilson_beard_chilly
+wilson_beard_7.group = beard
+wilson_beard_7.icon = wilson_beard_inventory
+wilson_beard_7.must_have_one_of.wilson_beard_lock_1 = true
+wilson_beard_7.pos.1 = 85
+wilson_beard_7.pos.2 = 42
+wilson_beard_7.rpc_id = 13
+wilson_beard_7.tags.1 = beard
+wilson_beard_7.tags.2 = survivalist
+wilson_beard_beast.group = beard
+wilson_beard_beast.pos.1 = 66
+wilson_beard_beast.pos.2 = 92
+wilson_beard_beast.root = true
+wilson_beard_beast.rpc_id = 14
+wilson_beard_beast.tags.1 = beard
+wilson_beard_beast.tags.2 = beard1
+wilson_beard_beast.tags.3 = survivalist
+wilson_beard_chilly.group = beard
+wilson_beard_chilly.must_have_one_of.wilson_beard_7 = true
+wilson_beard_chilly.pos.1 = 123
+wilson_beard_chilly.pos.2 = 42
+wilson_beard_chilly.rpc_id = 15
+wilson_beard_chilly.tags.1 = beard
+wilson_beard_chilly.tags.2 = survivalist
+wilson_beard_goop.group = beard
+wilson_beard_goop.pos.1 = 104
+wilson_beard_goop.pos.2 = 92
+wilson_beard_goop.root = true
+wilson_beard_goop.rpc_id = 16
+wilson_beard_goop.tags.1 = beard
+wilson_beard_goop.tags.2 = beard1
+wilson_beard_goop.tags.3 = survivalist
+wilson_beard_lock_1.connects.1 = wilson_beard_7
+wilson_beard_lock_1.group = beard
+wilson_beard_lock_1.pos.1 = 47
+wilson_beard_lock_1.pos.2 = 42
+wilson_beard_lock_1.root = true
+wilson_beard_lock_1.tags.1 = beard
+wilson_beard_lock_1.tags.2 = lock
+wilson_beard_shaved.group = beard
+wilson_beard_shaved.pos.1 = 123
+wilson_beard_shaved.pos.2 = 130
+wilson_beard_shaved.root = true
+wilson_beard_shaved.rpc_id = 17
+wilson_beard_shaved.tags.1 = beard
+wilson_beard_shaved.tags.2 = beard1
+wilson_beard_shaved.tags.3 = survivalist
+wilson_inclination_meter.defaultfocus = true
+wilson_inclination_meter.forced_focus.left = wilson_inclination_scientist
+wilson_inclination_meter.forced_focus.right = wilson_inclination_survivalist
+wilson_inclination_meter.group = inclination
+wilson_inclination_meter.icon = wortox_scales
+wilson_inclination_meter.infographic = true
+wilson_inclination_meter.pos.1 = 0
+wilson_inclination_meter.pos.2 = 190
+wilson_inclination_meter.root = true
+wilson_inclination_scientist.forced_focus.right = wilson_inclination_meter
+wilson_inclination_scientist.group = inclination
+wilson_inclination_scientist.infographic = true
+wilson_inclination_scientist.pos.1 = -176
+wilson_inclination_scientist.pos.2 = 218
+wilson_inclination_scientist.root = true
+wilson_inclination_scientist.tags.1 = lock
+wilson_inclination_survivalist.forced_focus.left = wilson_inclination_meter
+wilson_inclination_survivalist.group = inclination
+wilson_inclination_survivalist.infographic = true
+wilson_inclination_survivalist.pos.1 = 176
+wilson_inclination_survivalist.pos.2 = 218
+wilson_inclination_survivalist.root = true
+wilson_inclination_survivalist.tags.1 = lock
+wilson_light_crafting.group = light
+wilson_light_crafting.must_have_one_of.wilson_light_lock_2 = true
+wilson_light_crafting.pos.1 = -86
+wilson_light_crafting.pos.2 = 54
+wilson_light_crafting.rpc_id = 18
+wilson_light_crafting.tags.1 = light
+wilson_light_crafting.tags.2 = survivalist
+wilson_light_lock_2.connects.1 = wilson_light_crafting
+wilson_light_lock_2.connects.2 = wilson_light_refuel
+wilson_light_lock_2.connects.3 = wilson_light_speed
+wilson_light_lock_2.group = light
+wilson_light_lock_2.pos.1 = -48
+wilson_light_lock_2.pos.2 = 92
+wilson_light_lock_2.root = true
+wilson_light_lock_2.tags.1 = light
+wilson_light_lock_2.tags.2 = lock
+wilson_light_refuel.group = light
+wilson_light_refuel.must_have_one_of.wilson_light_lock_2 = true
+wilson_light_refuel.pos.1 = -48
+wilson_light_refuel.pos.2 = 54
+wilson_light_refuel.rpc_id = 19
+wilson_light_refuel.tags.1 = light
+wilson_light_refuel.tags.2 = survivalist
+wilson_light_speed.group = light
+wilson_light_speed.must_have_one_of.wilson_light_lock_2 = true
+wilson_light_speed.pos.1 = -10
+wilson_light_speed.pos.2 = 54
+wilson_light_speed.rpc_id = 20
+wilson_light_speed.tags.1 = light
+wilson_light_speed.tags.2 = survivalist
+wilson_lunar_pouch.group = allegiance
+wilson_lunar_pouch.must_have_one_of.wilson_allegiance_lunar = true
+wilson_lunar_pouch.pos.1 = 228
+wilson_lunar_pouch.pos.2 = 55
+wilson_lunar_pouch.rpc_id = 21
+wilson_lunar_pouch.tags.1 = allegiance
+wilson_lunar_pouch.tags.2 = lunar
+wilson_shadow_pouch.group = allegiance
+wilson_shadow_pouch.must_have_one_of.wilson_allegiance_shadow = true
+wilson_shadow_pouch.pos.1 = 184
+wilson_shadow_pouch.pos.2 = 55
+wilson_shadow_pouch.rpc_id = 22
+wilson_shadow_pouch.tags.1 = allegiance
+wilson_shadow_pouch.tags.2 = shadow
+wilson_torch_3.group = light
+wilson_torch_3.icon = wilson_torch_time_3
+wilson_torch_3.pos.1 = -67
+wilson_torch_3.pos.2 = 130
+wilson_torch_3.root = true
+wilson_torch_3.rpc_id = 23
+wilson_torch_3.tags.1 = light
+wilson_torch_3.tags.2 = light1
+wilson_torch_3.tags.3 = survivalist
+wilson_torch_7.defaultfocus = true
+wilson_torch_7.group = light
+wilson_torch_7.icon = wilson_torch_throw
+wilson_torch_7.pos.1 = -29
+wilson_torch_7.pos.2 = 130
+wilson_torch_7.root = true
+wilson_torch_7.rpc_id = 24
+wilson_torch_7.tags.1 = light
+wilson_torch_7.tags.2 = light1
+wilson_torch_7.tags.3 = survivalist
