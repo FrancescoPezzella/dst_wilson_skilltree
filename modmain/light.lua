@@ -217,10 +217,8 @@ AddPrefabPostInit("wilson", function(inst)
         end)
     end
 
-    -- Deferred so component save data is loaded before we calculate.
-    inst:DoTaskInTime(0, function(inst)
-        RefreshLightSpeedBuff(inst)
-    end)
+    -- Equipment loads before the skills do, and they then activate with fromload=true.
+    inst:ListenForEvent("ms_skilltreeinitialized", RefreshLightSpeedBuff)
 end)
 
 ----------------------------------------------------------------------------------

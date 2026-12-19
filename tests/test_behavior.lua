@@ -15,6 +15,16 @@ T["Light-Footed only gives speed with the skill and a light"] = function()
     assert_equal(w.speed.wilson_light_speed, nil, "without light")
 end
 
+T["Light-Footed works right after loading"] = function()
+    local w = new_wilson()
+    w.equipment.hands = { prefab = "lantern" }
+    w:PushEvent("equip")
+    w.skills.wilson_light_speed = true
+    tree.wilson_light_speed.onactivate(w, true)
+    w:PushEvent("ms_skilltreeinitialized")
+    assert_equal(w.speed.wilson_light_speed, 1.10)
+end
+
 T["Efficient Illumination halves the cost and restores it"] = function()
     Recipe2("torch", { Ingredient("cutgrass", 5), Ingredient("twigs", 1) }, TECH.NONE)
     local original = AllRecipes.torch.ingredients
