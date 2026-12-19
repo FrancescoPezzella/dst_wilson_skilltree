@@ -167,7 +167,6 @@ local function BuildSkillsData(SkillTreeFns)
             group        = "light",
             tags         = { "light", "light1", "survivalist" },
             root         = true,
-            defaultfocus = true,
         },
 
         wilson_light_lock_2 = {
@@ -232,6 +231,7 @@ local function BuildSkillsData(SkillTreeFns)
             tags     = { "alchemy", "trans1", "scientist" },
             root     = true,
             connects = { "wilson_alchemy_2", "wilson_alchemy_3", "wilson_alchemy_4" },
+            defaultfocus = true, -- where the cursor starts when using a controller
         }
         skills.wilson_alchemy_2 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_TITLE,
@@ -582,7 +582,6 @@ local function BuildSkillsData(SkillTreeFns)
         group        = "inclination",
         infographic  = true,
         root         = true,
-        defaultfocus = true,
         forced_focus = {
             left  = "wilson_inclination_scientist",
             right = "wilson_inclination_survivalist",

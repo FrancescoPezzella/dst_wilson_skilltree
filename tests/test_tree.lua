@@ -2,9 +2,7 @@
 local T = {}
 
 -- Known problems that still need fixing. Remove the line once that is done.
-local KNOWN = {
-    ["Skill Tree for wilson has TOO MANY defaultfocus skills! This will be bad for controllers."] = true,
-}
+local KNOWN = {}
 
 T["vanilla validation reports no new FIXME"] = function()
     local seen = {}
