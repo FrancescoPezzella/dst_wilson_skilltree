@@ -1,14 +1,14 @@
 local STRINGS     = GLOBAL.STRINGS
 local Inclination = require("wilson_rework/inclination")
 
--- Tuning van Scientist/Survivalist
+-- Alignment tuning
 GLOBAL.TUNING.SKILLS.WILSON = GLOBAL.TUNING.SKILLS.WILSON or {}
 GLOBAL.TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD    = 3
 GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE   = 0.10
 GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY = -10
 GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS   = 25
 
--- Teksten van de balansmeter
+-- Inclination meter strings
 STRINGS.SKILLTREE.PANELS.INCLINATION                          = ""
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE       = "Research Balance"
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC        =
@@ -25,7 +25,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC  =
     "Maximum Health, Hunger, and Sanity are each increased by 25."
 
 ----------------------------------------------------------------------------------
--- Scientist / Survivalist
+-- Alignment: Scientist / Survivalist
 ----------------------------------------------------------------------------------
 local function WilsonGetInclination(inst)
     local stu      = inst.components.skilltreeupdater
@@ -72,13 +72,13 @@ end
 AddPrefabPostInit("wilson", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
-    -- Huidige toestand
+    -- Alignment state
     inst._wilson_alignment           = nil
     inst._wilson_scientist_applied   = false
     inst._wilson_survivalist_applied = false
     inst._wilson_builditem_fn = function(inst, data)
         if not data or not data.recipe or not data.item then return end
-        -- Transmutaties uitsluiten (al hun receptnamen beginnen met "transmute_")
+        -- Exclude transmutations (all transmute recipe names start with "transmute_")
         if type(data.recipe.name) == "string" and data.recipe.name:find("^transmute_") then return end
         if math.random() < GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE then
             local copy = GLOBAL.SpawnPrefab(data.item.prefab, data.item.skinname, data.item.skin_id)

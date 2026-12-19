@@ -49,14 +49,14 @@ PrefabFiles = {
 
 RegisterSkilltreeBGForCharacter("images/skilltree/wilson_skilltree.xml", "wilson")
 
--- De mod "Backpack slot" vervangt EQUIPSLOTS volledig, waardoor BEARD verdwijnt.
--- Herstel dat eerst, anders crasht beard_sack.lua zodra Wilsons baard groeit.
+-- The "Backpack slot" mod replaces EQUIPSLOTS entirely, dropping BEARD.
+-- Restore it first so beard_sack.lua doesn't crash when Wilson's beard grows.
 if GLOBAL.EQUIPSLOTS.BEARD == nil then
     GLOBAL.EQUIPSLOTS.BEARD = "beard"
 end
 
--- Elk onderdeel heeft zijn eigen bestand met teksten, tuning, recepten en hooks.
--- LET OP: deze volgorde bepaalt ook de volgorde van de recepten in het craftingmenu.
+-- Each feature has its own file with its strings, tuning, recipes and hooks.
+-- NOTE: this order also determines the recipe order in the crafting menu.
 modimport("modmain/recipe_helpers")
 modimport("modmain/inclination")
 modimport("modmain/light")
@@ -66,7 +66,7 @@ modimport("modmain/pouches")
 modimport("modmain/beard")
 modimport("modmain/survival")
 
--- De boom als laatste registreren: BuildSkillsData leest de STRINGS hierboven.
+-- Register the tree last: BuildSkillsData reads the STRINGS set above.
 local SkillTreeDefs   = require("prefabs/skilltree_defs")
 local BuildSkillsData = require("prefabs/skilltree_wilson_rework")
 local data            = BuildSkillsData(SkillTreeDefs.FN)

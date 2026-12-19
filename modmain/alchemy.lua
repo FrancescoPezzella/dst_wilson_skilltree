@@ -1,7 +1,7 @@
 local STRINGS    = GLOBAL.STRINGS
 local Ingredient = GLOBAL.Ingredient
 
--- Vanilla-transmutaties die deze mod niet gebruikt
+-- Disabled vanilla transmute recipes not used in this mod
 DisableRecipe("transmute_purplegem")
 DisableRecipe("transmute_beardhair")
 DisableRecipe("transmute_houndstooth")
@@ -112,7 +112,7 @@ AddRecipe2("transmute_glommerfuel_from_glommerwings",
 AddTransmute("transmute_milkywhites",
     { Ingredient("slurtleslime", 2) }, "wilson_alchemy_9", "milkywhites")
 
--- Lock voor Transmute Boss (alchemy_6)
+-- Boss Transmute Lock (alchemy_6)
 STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_LOCK_DESC              = "Unlock at least 3 Transmute skills to access these."
 
 -- Transmute Boss I (alchemy_8)

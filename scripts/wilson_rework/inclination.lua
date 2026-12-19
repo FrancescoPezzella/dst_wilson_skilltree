@@ -1,18 +1,18 @@
--- Berekening van Scientist/Survivalist. Gedeeld door de server (bonussen) en de
--- skill tree (UI), zodat beide altijd hetzelfde antwoord geven.
+-- Scientist/Survivalist calculation. Shared by the server (bonuses) and the
+-- skill tree (UI) so both always agree.
 local Inclination = {}
 
-local SCIENTIST_WEIGHT = 1.5 -- er zijn minder Scientist-skills, dus ze tellen zwaarder
+local SCIENTIST_WEIGHT = 1.5 -- there are fewer Scientist skills, so each one weighs more
 
--- IsActive(id) geeft terug of een skill actief is.
+-- IsActive(id) returns whether a skill is active.
 function Inclination.GetAffinity(IsActive)
     return IsActive("wilson_allegiance_shadow") and "shadow"
         or IsActive("wilson_allegiance_lunar") and "lunar"
         or nil
 end
 
--- Positief = richting Scientist, negatief = richting Survivalist.
--- Een affiniteit duwt de balans één punt verder in de richting waar hij al heen helt.
+-- Positive = leaning Scientist, negative = leaning Survivalist.
+-- An affinity pushes the balance one extra point in the direction it already leans.
 function Inclination.GetDiff(num_scientist, num_survivalist, affinity)
     local diff = num_scientist * SCIENTIST_WEIGHT - num_survivalist
     if affinity then

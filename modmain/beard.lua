@@ -1,6 +1,6 @@
 local STRINGS    = GLOBAL.STRINGS
 
--- Baard
+-- Beard
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_TITLE      = "Beard Insulation"
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_3_DESC       = "Wilson's beard provides 70% more insulation against cold."
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_6_TITLE      = "Beard Growth"
@@ -17,13 +17,13 @@ STRINGS.SKILLTREE.WILSON.WILSON_BEARD_GOOP_DESC    =
 "Consume Glommer's Goop, Milky Whites, or Phlegm to instantly grow your beard to the next level."
 
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_1_LOCK_DESC  = "Unlock at least 3 Beard skills to access these."
--- De opslagskill van de baard is ongewijzigd
+-- Beard storage skill unchanged
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_TITLE = "Chilly Beard"
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_CHILLY_DESC  =
 "Wilson's beard chills food in the beard inventory, slowing spoilage."
 
 ----------------------------------------------------------------------------------
--- Hulpfuncties voor de baard
+-- Beard helpers
 ----------------------------------------------------------------------------------
 local function ApplyShavedSanityBonus(inst)
     local stu = inst.components.skilltreeupdater
@@ -96,7 +96,7 @@ AddComponentPostInit("beard", function(self)
     end
 end)
 
--- Five o' Clock Shadow: Glommer's Goop eten brengt de baard naar het volgende niveau
+-- Five o' Clock Shadow: eating Glommer's Goop advances beard to next level
 local function AdvanceBeardLevel(beard)
     local next_day = nil
     for k in pairs(beard.callbacks) do
@@ -141,7 +141,7 @@ AddGoopHook("glommerfuel")
 AddGoopHook("milkywhites")
 AddGoopHook("phlegm")
 
--- Chilly Beard: geef beard_sack de tags "fridge" + "nocool"
+-- Chilly Beard: tag the beard_sack with "fridge" + "nocool"
 local function RefreshChillyTags(beardsack)
     local owner = beardsack.components.inventoryitem and beardsack.components.inventoryitem.owner
     local has_chilly = owner
@@ -157,8 +157,8 @@ local function RefreshChillyTags(beardsack)
     end
 end
 
--- Bij opnieuw joinen wordt de sack uitgerust tijdens het laden van de inventaris, voordat de skills actief zijn.
--- Daarna activeren de skills met fromload=true. Deze vanilla-events komen ook dan binnen.
+-- On rejoin the sack is equipped during inventory load, before skills are activated,
+-- and skills then activate with fromload=true. These vanilla events fire on that path too.
 local CHILLY_REFRESH_EVENTS = { "ms_skilltreeinitialized", "onactivateskill_server", "ondeactivateskill_server" }
 
 local function BeardSackPostInit(inst)
@@ -194,13 +194,13 @@ AddPrefabPostInit("beard_sack_3", BeardSackPostInit)
 AddPrefabPostInit("wilson", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
-    -- Sanitybonus bij scheren + bescherming bijwerken
+    -- Shaved sanity bonus + protection refresh
     inst:ListenForEvent("shaved", function(inst)
         ApplyShavedSanityBonus(inst)
         RefreshBeastProtection(inst)
     end)
 
-    -- Beast of a Man: bescherming bijwerken als de baard groeit
+    -- Beast of a Man protection refresh on beard growth
     inst:ListenForEvent("wilson_beard_bits_changed", function(inst)
         RefreshBeastProtection(inst)
     end)

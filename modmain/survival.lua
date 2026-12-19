@@ -1,12 +1,12 @@
 local STRINGS    = GLOBAL.STRINGS
 
--- Overleven. De skill staat bewust uit in de boom, maar moet bewaard blijven.
+-- Survival. The skill is disabled in the tree on purpose, but this code must be kept.
 STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE     = "I Will Survive"
 STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC      =
 "Attuning to a Meat Effigy costs no health. Respawn from a Meat Effigy with full health, hunger, and sanity."
 
 ----------------------------------------------------------------------------------
--- I Will Survive: gratis afstemmen op de effigy + volledig herstel na een herrijzenis via de effigy
+-- I Will Survive: free effigy attune + clear health penalty on effigy resurrection
 AddPrefabPostInit("resurrectionstatue", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
@@ -23,7 +23,7 @@ AddPrefabPostInit("resurrectionstatue", function(inst)
 
     inst.components.attunable:SetOnAttuneCostFn(CostWrapper)
 
-    -- onbuilt haalt de kostenfunctie tijdelijk weg en zet haar terug; daarna opnieuw inpakken
+    -- onbuilt temporarily clears and restores the cost fn; re-wrap after it does
     inst:ListenForEvent("onbuilt", function(effigy)
         orig_cost = inst.components.attunable.onattunecostfn
         inst.components.attunable:SetOnAttuneCostFn(CostWrapper)
@@ -33,7 +33,7 @@ AddPrefabPostInit("resurrectionstatue", function(inst)
         if player and player:IsValid() and player.prefab == "wilson" then
             local stu = player.components.skilltreeupdater
             if stu and stu:IsActivated("wilson_survival") then
-                -- DoTaskInTime(0), zodat CommonActualRez eerst draait (hervat honger/sanity)
+                -- DoTaskInTime(0) so CommonActualRez runs first (resumes hunger/sanity)
                 player:DoTaskInTime(0, function(player)
                     if not player:IsValid() then return end
                     if player.components.health then

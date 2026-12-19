@@ -7,7 +7,7 @@ STRINGS.SKILLTREE.PANELS.LIGHT                       = "LIGHT"
 
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE        = "Torch Specialist"
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC         = "Wilson's torches burn 100% longer and emit a greatly expanded light radius."
--- Factor 0.5 = brandt op halve snelheid = 2x zo lang = 100% langer
+-- Rate modifier 0.5 = burns at 50% speed = 2x duration = 100% longer
 GLOBAL.TUNING.SKILLS.WILSON_TORCH_3                  = 0.5
 
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC         =
@@ -23,7 +23,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_TITLE    = "Light-Footed"
 STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC     =
 "Wilson moves 10% faster while a light item is equipped in any slot (does not stack with multiple light items)."
 ----------------------------------------------------------------------------------
--- Hulpfuncties voor licht
+-- Light helpers
 ----------------------------------------------------------------------------------
 local LIGHT_RECIPES_LOOKUP                         = {}
 for _, name in ipairs({
@@ -71,9 +71,9 @@ local function WilsonLightRefuelBonus(inst, item, target)
     return 1
 end
 
--- Fakkel gooien: dubbele afstand en halve brandsnelheid na het gooien (heeft een grappig, onbedoeld neveneffect)
--- Torch Specialist: grotere straal (waarde van TUNING.SKILLS.WILSON_TORCH_6) als wilson_torch_3 actief is,
--- omdat we maar één skill gebruiken maar beide vanilla-effecten willen.
+-- Torch Throw: double launch distance and halve burn rate when thrown (causes a fun unintended side effect)
+-- Torch Specialist: apply expanded radius (TUNING.SKILLS.WILSON_TORCH_6 value) when wilson_torch_3 is active,
+-- since we only use one skill node but want both vanilla effects.
 AddPrefabPostInit("torch", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
@@ -93,12 +93,12 @@ AddPrefabPostInit("torch", function(inst)
 
         self.horizontalSpeed = orig_speed
 
-        -- Wordt vermenigvuldigd met de modifier "wilsonskill" die vanilla in OnThrown zet
+        -- Stacks multiplicatively with the "wilsonskill" modifier set by vanilla OnThrown
         if has_skill and inst.components.fueled then
             inst.components.fueled.rate_modifiers:SetModifier(inst, 0.5, "wilson_torch_7")
         end
 
-        -- Grotere straal voor Torch Specialist (IgniteTossed is al geweest, dus nu de helderheid overschrijven)
+        -- Apply expanded radius for Torch Specialist (IgniteTossed already ran, override brightness now)
         local stu = attacker and attacker.components.skilltreeupdater
         if stu and stu:IsActivated("wilson_torch_3") and inst.fires then
             for _, fx in ipairs(inst.fires) do
@@ -118,13 +118,13 @@ AddPrefabPostInit("torch", function(inst)
         end
     end
 
-    -- Bij uitrusten: eerst draait RefreshAttunedSkills van vanilla (helderheid 1, want torch_6 bestaat
-    -- niet als skill), daarna komt "equipped" en zetten wij de straal van torch_6.
+    -- On equip: vanilla RefreshAttunedSkills fires first (sets brightness to 1 since torch_6
+    -- isn't a skill node), then "equipped" fires and we override to torch_6 radius value.
     inst:ListenForEvent("equipped", function(inst, data)
         ApplyTorch3Radius(data.owner)
     end)
 
-    -- Bij een skillwijziging: de vanilla-callback uitbreiden met onze straal.
+    -- On skill change: wrap the vanilla refresh callback to also apply our radius.
     local orig_refresh = inst._onskillrefresh
     inst._onskillrefresh = function(owner)
         orig_refresh(owner)
@@ -135,21 +135,21 @@ end)
 AddPrefabPostInit("wilson", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
-    -- Events voor de snelheidsbonus van licht
+    -- Light speed buff listeners
     inst:ListenForEvent("equip", function(inst) RefreshLightSpeedBuff(inst) end)
     inst:ListenForEvent("unequip", function(inst) RefreshLightSpeedBuff(inst) end)
     inst:ListenForEvent("wilson_light_skill_changed", function(inst)
         RefreshLightSpeedBuff(inst)
     end)
 
-    -- Bijvulbonus via het component fuelmaster
+    -- Light refuel bonus via fuelmaster component
     if not inst.components.fuelmaster then
         inst:AddComponent("fuelmaster")
     end
     inst.components.fuelmaster:SetBonusFn(WilsonLightRefuelBonus)
 
-    -- Efficient Illumination: halveer bij het bouwen de ingrediënten van lichtrecepten.
-    -- De client-patch van IngredientMod hieronder regelt apart wat de UI toont.
+    -- Efficient Illumination: halve ingredient cost for light recipes at build time.
+    -- The client-side IngredientMod patch below handles UI display separately.
     local function WithLightDiscount(recname, fn)
         local stu = inst.components.skilltreeupdater
         if recname and LIGHT_RECIPES_LOOKUP[recname]
@@ -193,14 +193,14 @@ AddPrefabPostInit("wilson", function(inst)
         end)
     end
 
-    -- Uitgesteld, zodat de opgeslagen data van de componenten eerst geladen is.
+    -- Deferred so component save data is loaded before we calculate.
     inst:DoTaskInTime(0, function(inst)
         RefreshLightSpeedBuff(inst)
     end)
 end)
 
 ----------------------------------------------------------------------------------
--- Efficient Illumination (client): patch IngredientMod zodat het craftingmenu alleen bij lichtrecepten de helft toont.
+-- Efficient Illumination (client-side): patch IngredientMod to show halved amounts in the crafting UI for light recipes only.
 ----------------------------------------------------------------------------------
 if not GLOBAL.TheNet:IsDedicated() then
     local _light_discount_for_selected = false
@@ -217,9 +217,9 @@ if not GLOBAL.TheNet:IsDedicated() then
 
             _light_discount_for_selected = is_light and has_skill
 
-            -- Patch IngredientMod één keer op de builder-replica. Daarna geeft elke
-            -- aanroep van builder:IngredientMod() 0.5 terug zolang er een lichtrecept
-            -- geselecteerd is. Dat dekt zowel het getoonde aantal als de knopcontrole.
+            -- Patch IngredientMod on the builder replica once. After this, every
+            -- call to builder:IngredientMod() returns 0.5 while a light recipe is
+            -- selected, covering both the displayed amount and the button check.
             local builder_replica = owner ~= nil and owner.replica ~= nil and owner.replica.builder
             if builder_replica and not builder_replica._wilson_light_mod_patched then
                 local orig_IngredientMod = builder_replica.IngredientMod

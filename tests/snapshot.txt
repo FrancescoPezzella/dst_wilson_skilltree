@@ -42,7 +42,7 @@ ANIM anim/lunar_pouch.zip
 PREFAB shadow_pouch
 PREFAB lunar_pouch
 BG images/skilltree/wilson_skilltree.xml
-# Craftingvolgorde
+# Crafting order
 transmute_log
 transmute_twigs
 transmute_bluegem
@@ -78,7 +78,7 @@ transmute_horrorfuel_from_nightmarefuel
 transmute_moonglass_charged_from_moonglass
 shadow_pouch
 lunar_pouch
-# Recepten
+# Recipes
 lunar_pouch <- 2xpurebrilliance+4xmoonrock+2xnitre | atlas=images/inventoryimages/lunar_pouch_smol.xml builder_tag=lunar_pouch_crafter image=lunar_pouch_smol.tex tech=NONE
 shadow_pouch <- 2xhorrorfuel+1xlivinglog+2xnitre | atlas=images/inventoryimages/shadow_pouch_smol.xml builder_tag=shadow_pouch_crafter image=shadow_pouch_smol.tex tech=NONE
 transmute_beardhair <- 2xbeefalowool | builder_skill=wilson_alchemy_disabled description=transmute_beardhair image=beardhair.tex product=beardhair tech=NONE
@@ -192,7 +192,7 @@ TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE = 0.1
 TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY = -10
 TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS = 25
 TUNING.SKILLS.WILSON_TORCH_3 = 0.5
-# Teksten
+# Strings
 STRINGS.NAMES.LUNAR_POUCH = Lunar Pouch
 STRINGS.NAMES.SHADOW_POUCH = Shadow Pouch
 STRINGS.RECIPE_DESC.LUNAR_POUCH = A celestial pouch blessed by the moon.
@@ -271,7 +271,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE = I Will Survive
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC = Wilson's torches burn 100% longer and emit a greatly expanded light radius.
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE = Torch Specialist
 STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC = Uses a scientifically formulated trajectory to always land right side up. Due to unknown reasons, Torches last twice as long when on the ground.
-# Boom
+# Tree
 wilson_alchemy_1.connects.1 = wilson_alchemy_2
 wilson_alchemy_1.connects.2 = wilson_alchemy_3
 wilson_alchemy_1.connects.3 = wilson_alchemy_4
