@@ -51,8 +51,6 @@ transmute_orangegem
 transmute_yellowgem
 transmute_greengem
 transmute_opalpreciousgem
-transmute_beefalowool
-transmute_boneshard
 transmute_nitre
 transmute_marble
 transmute_manrabbit_tail
@@ -83,9 +81,9 @@ lunar_pouch <- 2xpurebrilliance+4xmoonrock+2xnitre | atlas=images/inventoryimage
 shadow_pouch <- 2xhorrorfuel+1xlivinglog+2xnitre | atlas=images/inventoryimages/shadow_pouch_smol.xml builder_tag=shadow_pouch_crafter image=shadow_pouch_smol.tex tech=NONE
 transmute_beardhair <- 2xbeefalowool | builder_skill=wilson_alchemy_disabled description=transmute_beardhair image=beardhair.tex product=beardhair tech=NONE
 transmute_bearger_fur_to_deerclops_eyeball <- 1xbearger_fur | builder_skill=wilson_alchemy_8 description=transmute_bearger_fur_to_deerclops_eyeball image=deerclops_eyeball.tex product=deerclops_eyeball tech=NONE
-transmute_beefalowool <- 2xbeardhair | builder_skill=wilson_alchemy_9 description=transmute_beefalowool image=beefalowool.tex product=beefalowool tech=NONE
+transmute_beefalowool <- 2xbeardhair | builder_skill=wilson_alchemy_disabled description=transmute_beefalowool image=beefalowool.tex product=beefalowool tech=NONE
 transmute_bluegem <- 1xredgem | builder_skill=wilson_alchemy_2 description=transmute_bluegem image=bluegem.tex product=bluegem tech=NONE
-transmute_boneshard <- 2xhoundstooth | builder_skill=wilson_alchemy_10 description=transmute_boneshard image=boneshard.tex product=boneshard tech=NONE
+transmute_boneshard <- 2xhoundstooth | builder_skill=wilson_alchemy_disabled description=transmute_boneshard image=boneshard.tex product=boneshard tech=NONE
 transmute_cutstone <- 1xmarble | builder_skill=wilson_alchemy_disabled description=transmute_cutstone image=cutstone.tex product=cutstone tech=NONE
 transmute_deerclops_eyeball_to_goose_feather <- 1xdeerclops_eyeball | builder_skill=wilson_alchemy_8 description=transmute_deerclops_eyeball_to_goose_feather image=goose_feather.tex numtogive=10 product=goose_feather tech=NONE
 transmute_dragon_scales_to_bearger_fur <- 1xdragon_scales | builder_skill=wilson_alchemy_10 description=transmute_dragon_scales_to_bearger_fur image=bearger_fur.tex product=bearger_fur tech=NONE

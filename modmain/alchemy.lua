@@ -4,7 +4,9 @@ local Ingredient = GLOBAL.Ingredient
 -- Disabled vanilla transmute recipes not used in this mod
 DisableRecipe("transmute_purplegem")
 DisableRecipe("transmute_beardhair")
+DisableRecipe("transmute_beefalowool")
 DisableRecipe("transmute_houndstooth")
+DisableRecipe("transmute_boneshard")
 DisableRecipe("transmute_poop")
 DisableRecipe("transmute_flint")
 DisableRecipe("transmute_rocks")
