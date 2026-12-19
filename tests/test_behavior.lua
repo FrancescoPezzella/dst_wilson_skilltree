@@ -1,0 +1,122 @@
+-- Server-side behavior, tested with a fake Wilson.
+local T = {}
+
+T["EQUIPSLOTS.BEARD is restored"] = function() assert_equal(EQUIPSLOTS.BEARD, "beard") end
+
+T["Light-Footed only gives speed with the skill and a light"] = function()
+    local w = new_wilson()
+    w.equipment.hands = { prefab = "lantern" }
+    w:PushEvent("equip")
+    assert_equal(w.speed.wilson_light_speed, nil, "without skill")
+    set_skill(w, "wilson_light_speed", true)
+    assert_equal(w.speed.wilson_light_speed, 1.10, "with skill and lantern")
+    w.equipment.hands = { prefab = "axe" }
+    w:PushEvent("unequip")
+    assert_equal(w.speed.wilson_light_speed, nil, "without light")
+end
+
+T["Efficient Illumination halves the cost and restores it"] = function()
+    Recipe2("torch", { Ingredient("cutgrass", 5), Ingredient("twigs", 1) }, TECH.NONE)
+    local original = AllRecipes.torch.ingredients
+    local with, without = new_wilson("wilson_light_crafting"), new_wilson()
+    for _, fn in ipairs({ "DoBuild", "BufferBuild", "HasIngredients" }) do
+        local cost = with.components.builder[fn](with.components.builder, "torch")
+        assert_equal(cost[1].amount, 3, fn .. " grass")
+        assert_equal(cost[2].amount, 1, fn .. " twigs")
+        assert_equal(AllRecipes.torch.ingredients, original, fn .. " restores the recipe")
+        assert_equal(without.components.builder[fn](without.components.builder, "torch"), original, fn .. " without skill")
+    end
+    AllRecipes.torch = nil
+end
+
+T["Masterful Refueling only applies to light sources"] = function()
+    local w = new_wilson("wilson_light_refuel")
+    local bonus = w.components.fuelmaster.bonusfn
+    assert_equal(bonus(w, {}, { prefab = "lantern" }), 1.5, "lantern")
+    assert_equal(bonus(w, {}, { prefab = "axe" }), 1, "axe")
+    local without = new_wilson()
+    assert_equal(without.components.fuelmaster.bonusfn(without, {}, { prefab = "lantern" }), 1, "without skill")
+end
+
+T["Beast of a Man follows the beard length"] = function()
+    local w = new_wilson("wilson_beard_beast")
+    local values = w.components.combat.externaldamagetakenmultipliers.values
+    for _, case in ipairs({ { 0, nil }, { 1, 0.975 }, { 3, 0.95 }, { 9, 0.925 } }) do
+        w.components.beard.bits = case[1]
+        w:PushEvent("wilson_beard_bits_changed")
+        assert_equal(values.wilson_beard_beast, case[2], case[1] .. " bits")
+    end
+    set_skill(w, "wilson_beard_beast", false)
+    assert_equal(values.wilson_beard_beast, nil, "after removing the skill")
+end
+
+T["Clean Shaven gives 40 extra sanity"] = function()
+    local with, without = new_wilson("wilson_beard_shaved"), new_wilson()
+    with:PushEvent("shaved")
+    without:PushEvent("shaved")
+    assert_equal(with.components.sanity.delta, 40, "with skill")
+    assert_equal(without.components.sanity.delta, 0, "without skill")
+end
+
+-- The server (bonuses) and the tree (UI) must always give the same answer.
+T["Scientist and Survivalist: server and tree agree"] = function()
+    local sci, sur = {}, {}
+    for _, id in ipairs(sorted_keys(tree)) do
+        if table.contains(tree[id].tags or {}, "scientist") then sci[#sci + 1] = id end
+        if table.contains(tree[id].tags or {}, "survivalist") then sur[#sur + 1] = id end
+    end
+    for _, affinity in ipairs({ false, "wilson_allegiance_shadow", "wilson_allegiance_lunar" }) do
+        for a = 0, #sci do
+            for b = 0, #sur do
+                local w = new_wilson()
+                for i = 1, a do w.skills[sci[i]] = true end
+                for i = 1, b do w.skills[sur[i]] = true end
+                if affinity then w.skills[affinity] = true end
+                w:PushEvent("ms_skilltreeinitialized")
+
+                local diff = a * 1.5 - b
+                if affinity and diff ~= 0 then diff = diff + (diff > 0 and 1 or -1) end
+                local expected = diff >= 3 and "scientist" or diff <= -3 and "survivalist" or nil
+                local case = ("%d sci, %d sur, %s"):format(a, b, tostring(affinity))
+                assert_equal(w._wilson_alignment, expected, "server " .. case)
+                for _, side in ipairs({ "scientist", "survivalist" }) do
+                    assert_equal(tree["wilson_inclination_" .. side].lock_open("wilson", w.skills), expected == side,
+                        "tree " .. side .. " " .. case)
+                end
+                local bonus = expected == "survivalist" and 25 or 0
+                assert_equal(w.components.health.maxhealth, 150 + bonus, "health " .. case)
+                assert_equal(w.components.hunger.max, 150 + bonus, "hunger " .. case)
+                assert_equal(w.components.sanity.max, 200 + bonus, "sanity " .. case)
+            end
+        end
+    end
+end
+
+T["Scientist duplicates items, but not transmutations"] = function()
+    local w = new_wilson("wilson_alchemy_1", "wilson_alchemy_2")
+    w:PushEvent("ms_skilltreeinitialized")
+    assert_equal(w._wilson_alignment, "scientist")
+    local real_random = math.random
+    math.random = function() return 0 end
+    SpawnPrefab = function(prefab) return { prefab = prefab } end
+    w:PushEvent("builditem", { recipe = { name = "transmute_log" }, item = { prefab = "log" } })
+    assert_equal(#w.received, 0, "transmutation")
+    w:PushEvent("builditem", { recipe = { name = "axe" }, item = { prefab = "axe" } })
+    assert_equal(#w.received, 1, "regular recipe")
+    assert_equal(w.components.sanity.delta, -10, "sanity")
+    math.random = real_random
+end
+
+T["I Will Survive makes the Meat Effigy free"] = function()
+    local effigy = new_entity("resurrectionstatue")
+    effigy.components.attunable = {
+        onattunecostfn = function() return "paid" end,
+        SetOnAttuneCostFn = function(s, fn) s.onattunecostfn = fn end,
+    }
+    apply_hooks(effigy)
+    local cost = effigy.components.attunable.onattunecostfn
+    assert_equal(cost(effigy, new_wilson()), "paid", "without skill")
+    assert_equal(cost(effigy, new_wilson("wilson_survival")), true, "with skill")
+end
+
+return T

@@ -1,3 +1,5 @@
+local Inclination = require("wilson_rework/inclination")
+
 -- Balance meter constants — match wortox_balance anim proportions (reusing that bank)
 local MIN_GAP             = 20
 local HAND_BAR_LENGTH     = 182 - MIN_GAP * 2
@@ -125,25 +127,21 @@ local ORDERS =
 }
 
 local function BuildSkillsData(SkillTreeFns)
-    local CUSTOM_FUNCTIONS = {
-        GetScientistScore = function(prefab, activatedskills)
-            return SkillTreeFns.CountTags(prefab, "scientist", activatedskills) * 1.5
-        end,
-        GetSurvivalistScore = function(prefab, activatedskills)
-            return SkillTreeFns.CountTags(prefab, "survivalist", activatedskills)
-        end,
-        CalculateInclination = function(scientist, survivalist, affinitytype)
-            local diff = scientist - survivalist
-            if affinitytype then
-                if diff < 0 then diff = diff - 1
-                elseif diff > 0 then diff = diff + 1 end
-            end
-            if math.abs(diff) >= TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD then
-                return diff > 0 and "scientist" or "survivalist"
-            end
-            return nil
-        end,
-    }
+    -- Returns the balance and the affinity for this set of skills (nil = none active).
+    local function GetInclination(prefab, activatedskills)
+        local affinitytype = activatedskills
+            and Inclination.GetAffinity(function(id) return activatedskills[id] end) or nil
+        return Inclination.GetDiff(
+            SkillTreeFns.CountTags(prefab, "scientist", activatedskills),
+            SkillTreeFns.CountTags(prefab, "survivalist", activatedskills),
+            affinitytype), affinitytype
+    end
+
+    local function MakeInclinationLock(result)
+        return function(prefabname, activatedskills, readonly)
+            return Inclination.GetResult((GetInclination(prefabname, activatedskills))) == result
+        end
+    end
 
     local skills =
     {
@@ -169,7 +167,6 @@ local function BuildSkillsData(SkillTreeFns)
             group        = "light",
             tags         = { "light", "light1", "survivalist" },
             root         = true,
-            defaultfocus = true,
         },
 
         wilson_light_lock_2 = {
@@ -234,6 +231,7 @@ local function BuildSkillsData(SkillTreeFns)
             tags     = { "alchemy", "trans1", "scientist" },
             root     = true,
             connects = { "wilson_alchemy_2", "wilson_alchemy_3", "wilson_alchemy_4" },
+            defaultfocus = true, -- where the cursor starts when using a controller
         }
         skills.wilson_alchemy_2 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_2_TITLE,
@@ -584,7 +582,6 @@ local function BuildSkillsData(SkillTreeFns)
         group        = "inclination",
         infographic  = true,
         root         = true,
-        defaultfocus = true,
         forced_focus = {
             left  = "wilson_inclination_scientist",
             right = "wilson_inclination_survivalist",
@@ -594,17 +591,7 @@ local function BuildSkillsData(SkillTreeFns)
                 local UIAnim = require("widgets/uianim")
                 local Widget = require("widgets/widget")
 
-                local scientist    = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
-                local survivalist  = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
-                local affinitytype = activatedskills and (
-                    activatedskills["wilson_allegiance_shadow"] and "shadow" or
-                    activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
-                )
-                local diff = scientist - survivalist
-                if affinitytype then
-                    if diff < 0 then diff = diff - 1
-                    elseif diff > 0 then diff = diff + 1 end
-                end
+                local diff, affinitytype = GetInclination(prefabname, activatedskills)
                 local MAX_TOKENS = TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD
 
                 local tokens_sci, tokens_sur = {}, {}
@@ -645,17 +632,7 @@ local function BuildSkillsData(SkillTreeFns)
                 end
             end,
             onskillschanged = function(button, skillname, fromfrontend, prefabname, activatedskills)
-                local scientist    = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
-                local survivalist  = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
-                local affinitytype = activatedskills and (
-                    activatedskills["wilson_allegiance_shadow"] and "shadow" or
-                    activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
-                )
-                local diff = scientist - survivalist
-                if affinitytype then
-                    if diff < 0 then diff = diff - 1
-                    elseif diff > 0 then diff = diff + 1 end
-                end
+                local diff, affinitytype = GetInclination(prefabname, activatedskills)
                 local MAX_TOKENS = TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD
                 local instant    = activatedskills == nil
                 for i = 1, MAX_TOKENS do
@@ -680,15 +657,7 @@ local function BuildSkillsData(SkillTreeFns)
         infographic  = true,
         root         = true,
         forced_focus = { right = "wilson_inclination_meter" },
-        lock_open    = function(prefabname, activatedskills, readonly)
-            local sci = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
-            local sur = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
-            local aff = activatedskills and (
-                activatedskills["wilson_allegiance_shadow"] and "shadow" or
-                activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
-            )
-            return CUSTOM_FUNCTIONS.CalculateInclination(sci, sur, aff) == "scientist"
-        end,
+        lock_open    = MakeInclinationLock("scientist"),
     }
 
     skills.wilson_inclination_survivalist = {
@@ -701,21 +670,12 @@ local function BuildSkillsData(SkillTreeFns)
         infographic  = true,
         root         = true,
         forced_focus = { left = "wilson_inclination_meter" },
-        lock_open    = function(prefabname, activatedskills, readonly)
-            local sci = CUSTOM_FUNCTIONS.GetScientistScore(prefabname, activatedskills)
-            local sur = CUSTOM_FUNCTIONS.GetSurvivalistScore(prefabname, activatedskills)
-            local aff = activatedskills and (
-                activatedskills["wilson_allegiance_shadow"] and "shadow" or
-                activatedskills["wilson_allegiance_lunar"]  and "lunar"  or nil
-            )
-            return CUSTOM_FUNCTIONS.CalculateInclination(sci, sur, aff) == "survivalist"
-        end,
+        lock_open    = MakeInclinationLock("survivalist"),
     }
 
     return {
-        SKILLS           = skills,
-        ORDERS           = ORDERS,
-        CUSTOM_FUNCTIONS = CUSTOM_FUNCTIONS,
+        SKILLS = skills,
+        ORDERS = ORDERS,
     }
 end
 
