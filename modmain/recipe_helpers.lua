@@ -11,10 +11,10 @@ function SetBuilderSkill(recname, skill)
 end
 function DisableRecipe(recname)
     SetBuilderSkill(recname, DISABLED_SKILL)
-    -- Removes from CRAFTING_FILTERS.CHARACTER.recipes AND rebuilds default_sort_values
-    -- (table.invert of the array). Doing the array removal by hand and skipping that
-    -- rebuild is what caused recipes re-registered under the same name, and any recipe
-    -- added afterward, to get scrambled/colliding sort positions in the crafting menu.
+    -- Haalt het recept uit CRAFTING_FILTERS.CHARACTER.recipes EN bouwt default_sort_values opnieuw op
+    -- (table.invert van de array). Wie de array met de hand aanpast en dat overslaat, krijgt botsende
+    -- posities in het craftingmenu voor recepten die onder dezelfde naam terugkomen en voor elk
+    -- recept dat daarna wordt toegevoegd.
     RemoveRecipeFromFilter(recname, "CHARACTER")
 end
 function AddTransmute(name, ingredients, builder_skill, product, image)

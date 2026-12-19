@@ -1,4 +1,4 @@
--- Balance meter constants — match wortox_balance anim proportions (reusing that bank)
+-- Constanten van de balansmeter, gelijk aan de verhoudingen van de wortox_balance-animatie (die bank hergebruiken we)
 local MIN_GAP             = 20
 local HAND_BAR_LENGTH     = 182 - MIN_GAP * 2
 local HAND_BAR_HEIGHT     = 20
@@ -84,7 +84,7 @@ local function CustomIcon(tex_name)
     local tex   = tex_name .. ".tex"
     return {
         init = function(button, root, fromfrontend, prefabname, activatedskills)
-            -- Track which ring texture was set so onlocked can tell available vs unavailable
+            -- Onthoud welke ringtexture is gezet, zodat onlocked beschikbaar en niet-beschikbaar kan onderscheiden
             local orig_SetTextures = button.SetTextures
             button.SetTextures = function(self_btn, atlas_arg, normal_tex, ...)
                 self_btn._current_ring_tex = normal_tex
@@ -99,8 +99,8 @@ local function CustomIcon(tex_name)
         end,
         onlocked = function(button, initial)
             if button._skill_icon then
-                -- "selectable.tex" = available but not yet purchased > full color
-                -- anything else (unselected.tex) = not available yet > dim
+                -- "selectable.tex" = beschikbaar maar nog niet gekocht > volle kleur
+                -- al het andere (unselected.tex) = nog niet beschikbaar > gedimd
                 if button._current_ring_tex == "selectable.tex" then
                     button._skill_icon:SetTint(1, 1, 1, 1)
                 else
@@ -148,8 +148,8 @@ local function BuildSkillsData(SkillTreeFns)
     local skills =
     {
         --------------------------------------------------------------------------
-        -- LIGHT (renamed from TORCH)
-        -- Combined: 100% longer burn time + greatly expanded radius
+        -- LIGHT (heette eerst TORCH)
+        -- Gecombineerd: 100% langere brandtijd + veel grotere straal
         wilson_torch_3 = {
             title = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_TITLE,
             desc  = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_3_DESC,
@@ -160,7 +160,7 @@ local function BuildSkillsData(SkillTreeFns)
             root  = true,
         },
 
-        -- Throw torch
+        -- Fakkel gooien
         wilson_torch_7 = {
             title        = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_TITLE,
             desc         = STRINGS.SKILLTREE.WILSON.WILSON_TORCH_7_DESC,
@@ -184,7 +184,7 @@ local function BuildSkillsData(SkillTreeFns)
             connects  = { "wilson_light_crafting", "wilson_light_refuel", "wilson_light_speed" },
         },
 
-        -- 50% discount on light-tab recipes
+        -- 50% korting op lichtrecepten
         wilson_light_crafting = {
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_CRAFTING_DESC,
@@ -194,7 +194,7 @@ local function BuildSkillsData(SkillTreeFns)
             tags               = { "light", "survivalist" },
         },
 
-        -- +50% refuel efficiency for light items
+        -- 50% efficiënter bijvullen van lichtbronnen
         wilson_light_refuel = {
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_REFUEL_DESC,
@@ -204,7 +204,7 @@ local function BuildSkillsData(SkillTreeFns)
             tags               = { "light", "survivalist" },
         },
 
-        -- +10% speed while any light item is equipped
+        -- 10% sneller met een lichtbron uitgerust
         wilson_light_speed = {
             title              = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_LIGHT_SPEED_DESC,
@@ -224,7 +224,7 @@ local function BuildSkillsData(SkillTreeFns)
     }
 
     do
-        -- Reworked alchemy tree
+        -- Vernieuwde alchemy-boom
         skills.wilson_alchemy_1 = {
             title    = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_TITLE,
             desc     = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_1_DESC,
@@ -286,7 +286,7 @@ local function BuildSkillsData(SkillTreeFns)
             group = "alchemy",
             tags  = { "alchemy", "trans1", "scientist" },
         }
-        -- Lock for boss transmutes
+        -- Lock voor de boss-transmutaties
         skills.wilson_alchemy_6 = {
             desc      = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_6_LOCK_DESC,
             pos       = { -218, 17 },
@@ -298,7 +298,7 @@ local function BuildSkillsData(SkillTreeFns)
             end,
             connects  = { "wilson_alchemy_8" },
         }
-        -- Boss transmutes I
+        -- Boss-transmutaties I
         skills.wilson_alchemy_8 = {
             title              = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_DESC,
@@ -308,7 +308,7 @@ local function BuildSkillsData(SkillTreeFns)
             tags               = { "alchemy", "scientist" },
             connects           = { "wilson_alchemy_10" },
         }
-        -- Boss transmutes II
+        -- Boss-transmutaties II
         skills.wilson_alchemy_10 = {
             title              = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_TITLE,
             desc               = STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_10_DESC,
@@ -437,7 +437,7 @@ local function BuildSkillsData(SkillTreeFns)
     }
 
     --------------------------------------------------------------------------
-    -- SURVIVAL (disabled for now — may revisit later)
+    -- SURVIVAL (staat bewust uit, niet verwijderen: misschien later weer nodig)
     -- skills.wilson_survival = {
     --     title              = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_TITLE,
     --     desc               = STRINGS.SKILLTREE.WILSON.WILSON_SURVIVAL_DESC,
@@ -449,7 +449,7 @@ local function BuildSkillsData(SkillTreeFns)
     -- }
 
     --------------------------------------------------------------------------
-    -- ALLEGIANCE (removed top lock — affinity skills now gated only by boss kills)
+    -- ALLEGIANCE (bovenste lock verwijderd: affiniteiten hangen nu alleen af van verslagen bazen)
     skills.wilson_allegiance_lock_2 = {
         desc      = STRINGS.SKILLTREE.ALLEGIANCE_LOCK_2_DESC,
         pos       = { 204 - 22 + 2, 145 },
@@ -575,7 +575,7 @@ local function BuildSkillsData(SkillTreeFns)
     }
 
     --------------------------------------------------------------------------
-    -- INCLINATION METER
+    -- BALANSMETER
     skills.wilson_inclination_meter = {
         title        = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE,
         desc         = STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC,

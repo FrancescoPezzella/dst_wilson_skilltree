@@ -1,22 +1,22 @@
 local STRINGS    = GLOBAL.STRINGS
 local Ingredient = GLOBAL.Ingredient
 
--- Shadow Pouch skill strings
+-- Teksten van de skill Shadow Pouch
 STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_TITLE     = "Shadow Pouch"
 STRINGS.SKILLTREE.WILSON.WILSON_SHADOW_POUCH_DESC      =
 "Craft a Shadow Pouch with 12 slots. Food inside spoils faster, but perished items turn into Nightmare Fuel."
--- Lunar Pouch skill strings
+-- Teksten van de skill Lunar Pouch
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_TITLE      = "Lunar Pouch"
 STRINGS.SKILLTREE.WILSON.WILSON_LUNAR_POUCH_DESC       =
 "Craft a Lunar Pouch with 10 slots. Food spoils 50% slower and the pouch grants +2 sanity per minute while worn."
 
--- Register container widget params so the client replica can find them by prefab name
+-- Registreer de widgetparameters, zodat de client-replica ze op prefabnaam vindt
 local containers                                       = GLOBAL.require("containers")
 containers.params["shadow_pouch"]                      = containers.params["piggyback"]
 
--- Lunar Pouch: 10 slots. There's no vanilla "2x5" pack background, so reuse
--- Piggyback's taller 2x6 frame and only populate its first 5 rows (10 slots) —
--- the bottom row's background outline stays decorative/unused.
+-- Lunar Pouch: 10 vakken. Vanilla heeft geen "2x5"-achtergrond, dus we gebruiken het hogere
+-- 2x6-frame van Piggyback en vullen alleen de eerste 5 rijen (10 vakken).
+-- De omlijning van de onderste rij is alleen decoratie.
 local lunar_pouch_params =
 {
     widget =
@@ -36,7 +36,7 @@ for y = 0, 4 do
 end
 containers.params["lunar_pouch"] = lunar_pouch_params
 
--- Shadow Pouch item
+-- Item Shadow Pouch
 GLOBAL.STRINGS.NAMES.SHADOW_POUCH                      = "Shadow Pouch"
 GLOBAL.STRINGS.RECIPE_DESC.SHADOW_POUCH                = "A dark pouch cursed by the shadows."
 AddRecipe2("shadow_pouch",
@@ -49,7 +49,7 @@ AddRecipe2("shadow_pouch",
     },
     { "CHARACTER" })
 
--- Lunar Pouch item
+-- Item Lunar Pouch
 GLOBAL.STRINGS.NAMES.LUNAR_POUCH       = "Lunar Pouch"
 GLOBAL.STRINGS.RECIPE_DESC.LUNAR_POUCH = "A celestial pouch blessed by the moon."
 AddRecipe2("lunar_pouch",
@@ -62,7 +62,7 @@ AddRecipe2("lunar_pouch",
     },
     { "CHARACTER" })
 
--- Wilson examine quotes (client-side only)
+-- Wat Wilson zegt bij onderzoeken (alleen client)
 local wilson_describe = GLOBAL.STRINGS.CHARACTERS.WILSON and GLOBAL.STRINGS.CHARACTERS.WILSON.DESCRIBE
 if wilson_describe then
     wilson_describe.SHADOW_POUCH = "The shadows have infused it with dark potential."

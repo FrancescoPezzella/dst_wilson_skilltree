@@ -1,10 +1,10 @@
 local STRINGS    = GLOBAL.STRINGS
 local Ingredient = GLOBAL.Ingredient
 
--- Allegiance transmutes (skill-gated by shadow / lunar allegiance)
+-- Transmutaties achter de shadow- of lunar-skill
 STRINGS.RECIPE_DESC.TRANSMUTE_HORRORFUEL_FROM_NIGHTMAREFUEL    = "Transmute Nightmare Fuel into Pure Horror."
 STRINGS.RECIPE_DESC.TRANSMUTE_MOONGLASS_CHARGED_FROM_MOONGLASS = "Transmute Moon Shards into Infused Moon Shards."
--- Recreated (not SetIngredients) to fix crafting-menu order — see CLAUDE.md.
+-- Opnieuw aangemaakt (geen SetIngredients) voor de juiste volgorde in het craftingmenu, zie CLAUDE.md.
 DisableRecipe("transmute_horrorfuel")
 DisableRecipe("transmute_dreadstone")
 DisableRecipe("transmute_purebrilliance")
@@ -32,17 +32,17 @@ STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC  =
     "Offer Pure Brilliance to the Moon God through his portal (the Moon Dial) to fight against the darkness."
 
 ----------------------------------------------------------------------------------
--- Allegiance abilities
+-- Vaardigheden van Allegiance
 ----------------------------------------------------------------------------------
 AddPrefabPostInit("nightmare_timepiece", function(inst)
-    -- hide_percentage suppresses fueled's "0% fuel" text (itemtile:SetPercent checks this tag).
-    -- Outside ismastersim so the client entity has it in both solo and multiplayer.
+    -- hide_percentage verbergt de tekst "0% fuel" van fueled (itemtile:SetPercent controleert deze tag).
+    -- Buiten ismastersim, zodat de client-entiteit hem ook heeft, zowel solo als in multiplayer.
     inst:AddTag("hide_percentage")
 
     if not GLOBAL.TheWorld.ismastersim then return end
 
-    -- rechargeable added upfront so ItemTile creates rechargeframe on construction.
-    -- Fully charged (100%) = display hidden. After Discharge(480): 0%→100% Wanda-style radial.
+    -- rechargeable staat er vanaf het begin op, zodat ItemTile meteen rechargeframe aanmaakt.
+    -- Volledig opgeladen (100%) = niets zichtbaar. Na Discharge(480): cirkel van 0% naar 100%, zoals bij Wanda.
     inst:AddComponent("rechargeable")
     inst.components.rechargeable.onchargedfn = function()
         if inst._peace_owner and inst._peace_owner:IsValid() then
@@ -75,7 +75,7 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         if not owner or not owner:IsValid() then return end
         inst._peace_owner = nil
 
-        -- Only remove the effect if no other active medallion remains in inventory
+        -- Effect alleen weghalen als er geen ander actief medaillon in de inventaris zit
         local has_other = owner.components.inventory ~= nil and
             owner.components.inventory:FindItem(function(item)
                 return item ~= inst
@@ -91,14 +91,14 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         end
     end)
 
-    -- fueled (NIGHTMARE type): makes ADDFUEL action appear when holding horrorfuel.
-    -- Same mechanism as applying a light bulb to a lantern. Confirmed working.
+    -- fueled (type NIGHTMARE): laat de actie ADDFUEL verschijnen als je horrorfuel vasthoudt.
+    -- Zelfde mechanisme als een light bulb in een lantaarn. Werkt, getest.
     inst:AddComponent("fueled")
     inst.components.fueled.fueltype = GLOBAL.FUELTYPE.NIGHTMARE
     inst.components.fueled.accepting = true
 
     inst.components.fueled.TakeFuelItem = function(self, fuel_item, giver)
-        -- Returning nil here is enough — vanilla ADDFUEL fn gives the item back automatically.
+        -- nil teruggeven is genoeg: de vanilla-functie van ADDFUEL geeft het item vanzelf terug.
         if fuel_item.prefab ~= "horrorfuel" then return end
         if not giver or not giver:HasTag("player_shadow_aligned") then return end
 

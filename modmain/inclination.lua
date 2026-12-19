@@ -1,13 +1,13 @@
 local STRINGS    = GLOBAL.STRINGS
 
--- Alignment tuning
+-- Tuning van Scientist/Survivalist
 GLOBAL.TUNING.SKILLS.WILSON = GLOBAL.TUNING.SKILLS.WILSON or {}
 GLOBAL.TUNING.SKILLS.WILSON.INCLINATION_THRESHOLD    = 3
 GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE   = 0.10
 GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_SANITY_PENALTY = -10
 GLOBAL.TUNING.SKILLS.WILSON.SURVIVALIST_STAT_BONUS   = 25
 
--- Inclination meter strings
+-- Teksten van de balansmeter
 STRINGS.SKILLTREE.PANELS.INCLINATION                          = ""
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE       = "Research Balance"
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC        =
@@ -24,7 +24,7 @@ STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SURVIVALIST_DESC  =
     "Maximum Health, Hunger, and Sanity are each increased by 25."
 
 ----------------------------------------------------------------------------------
--- Alignment: Scientist / Survivalist
+-- Scientist / Survivalist
 ----------------------------------------------------------------------------------
 local function WilsonGetScientistScore(inst)
     return inst.components.skilltreeupdater:CountSkillTag("scientist") * 1.5
@@ -91,13 +91,13 @@ end
 AddPrefabPostInit("wilson", function(inst)
     if not GLOBAL.TheWorld.ismastersim then return end
 
-    -- Alignment state
+    -- Huidige toestand
     inst._wilson_alignment           = nil
     inst._wilson_scientist_applied   = false
     inst._wilson_survivalist_applied = false
     inst._wilson_builditem_fn = function(inst, data)
         if not data or not data.recipe or not data.item then return end
-        -- Exclude transmutations (all transmute recipe names start with "transmute_")
+        -- Transmutaties uitsluiten (al hun receptnamen beginnen met "transmute_")
         if type(data.recipe.name) == "string" and data.recipe.name:find("^transmute_") then return end
         if math.random() < GLOBAL.TUNING.SKILLS.WILSON.SCIENTIST_CRAFT_CHANCE then
             local copy = GLOBAL.SpawnPrefab(data.item.prefab, data.item.skinname, data.item.skin_id)
