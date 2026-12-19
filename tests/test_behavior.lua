@@ -335,6 +335,12 @@ T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
     pouch:PushEvent("itemget", { item = new_entity("rocks") })
 end
 
+T["Lunar Pouch doesn't get wet"] = function()
+    local pouch = new_pouch("lunar_pouch")
+    assert(pouch.components.waterproofer, "waterproofer is missing")
+    assert_equal(pouch:HasTag("waterproofer"), true)
+end
+
 T["I Will Survive makes the Meat Effigy free"] = function()
     local effigy = new_entity("resurrectionstatue")
     effigy.components.attunable = {
