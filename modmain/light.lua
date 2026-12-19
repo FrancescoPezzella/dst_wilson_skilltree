@@ -1,6 +1,5 @@
 local STRINGS    = GLOBAL.STRINGS
 local EQUIPSLOTS = GLOBAL.EQUIPSLOTS
-local Ingredient = GLOBAL.Ingredient
 local AllRecipes = GLOBAL.AllRecipes
 
 STRINGS.SKILLTREE.PANELS.LIGHT                       = "LIGHT"
@@ -60,6 +59,38 @@ local function RefreshLightSpeedBuff(inst)
             inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "wilson_light_speed")
         end
     end
+end
+
+-- Efficient Illumination: runs fn while this one light recipe costs half. Used by the server to build and by
+-- the client to draw the menu, so both always see the same amounts and other recipes are never affected.
+local discounted_recipes = {}
+
+local function WithLightDiscount(inst, recipe, fn)
+    local recname = type(recipe) == "table" and recipe.name or recipe
+    local stu = inst.components.skilltreeupdater
+    recipe = AllRecipes[recname]
+    if not (recipe and recipe.ingredients and LIGHT_RECIPES_LOOKUP[recname]
+            and stu and stu:IsActivated("wilson_light_crafting"))
+        -- Vanilla calls HasIngredients from DoBuild and BufferBuild: don't halve the cost twice.
+        or discounted_recipes[recname] then
+        return fn()
+    end
+
+    local orig_ingredients = recipe.ingredients
+    local halved = {}
+    for i, ing in ipairs(orig_ingredients) do
+        -- Only the amount differs; the icon and the rest come from the original ingredient.
+        halved[i] = GLOBAL.setmetatable({ amount = math.max(1, math.ceil(ing.amount * 0.5)) }, { __index = ing })
+    end
+
+    local function Restore(...)
+        recipe.ingredients = orig_ingredients
+        discounted_recipes[recname] = nil
+        return ...
+    end
+    recipe.ingredients = halved
+    discounted_recipes[recname] = true
+    return Restore(fn())
 end
 
 local function WilsonLightRefuelBonus(inst, item, target)
@@ -172,49 +203,15 @@ AddPrefabPostInit("wilson", function(inst)
     end
     inst.components.fuelmaster:SetBonusFn(WilsonLightRefuelBonus)
 
-    -- Efficient Illumination: halve ingredient cost for light recipes at build time.
-    -- The client-side IngredientMod patch below handles UI display separately.
-    local function WithLightDiscount(recname, fn)
-        local stu = inst.components.skilltreeupdater
-        if recname and LIGHT_RECIPES_LOOKUP[recname]
-            and stu and stu:IsActivated("wilson_light_crafting") then
-            local recipe = AllRecipes[recname]
-            if recipe and recipe.ingredients then
-                local orig_ingredients = recipe.ingredients
-                local discounted = {}
-                for i, ing in ipairs(orig_ingredients) do
-                    discounted[i] = Ingredient(ing.type, math.max(1, math.ceil(ing.amount * 0.5)))
-                end
-                recipe.ingredients = discounted
-                local result = fn()
-                recipe.ingredients = orig_ingredients
-                return result
-            end
+    -- Efficient Illumination (server): pay half when building.
+    for _, name in ipairs({ "DoBuild", "BufferBuild", "HasIngredients" }) do
+        local orig = inst.components.builder[name]
+        inst.components.builder[name] = function(self, recipe, ...)
+            local args, n = { ... }, GLOBAL.select("#", ...)
+            return WithLightDiscount(inst, recipe, function()
+                return orig(self, recipe, GLOBAL.unpack(args, 1, n))
+            end)
         end
-        return fn()
-    end
-
-    local orig_DoBuild = inst.components.builder.DoBuild
-    inst.components.builder.DoBuild = function(self, recname, pt, rotation, skin)
-        return WithLightDiscount(recname, function()
-            return orig_DoBuild(self, recname, pt, rotation, skin)
-        end)
-    end
-
-    local orig_BufferBuild = inst.components.builder.BufferBuild
-    inst.components.builder.BufferBuild = function(self, recname)
-        return WithLightDiscount(recname, function()
-            return orig_BufferBuild(self, recname)
-        end)
-    end
-
-    local orig_HasIngredients = inst.components.builder.HasIngredients
-    inst.components.builder.HasIngredients = function(self, recipe)
-        local recname = type(recipe) == "string" and recipe
-            or (recipe ~= nil and recipe.name or nil)
-        return WithLightDiscount(recname, function()
-            return orig_HasIngredients(self, recipe)
-        end)
     end
 
     -- Equipment loads before the skills do, and they then activate with fromload=true.
@@ -222,38 +219,28 @@ AddPrefabPostInit("wilson", function(inst)
 end)
 
 ----------------------------------------------------------------------------------
--- Efficient Illumination (client-side): patch IngredientMod to show halved amounts in the crafting UI for light recipes only.
+-- Efficient Illumination (client): show the halved cost in the crafting menu.
 ----------------------------------------------------------------------------------
 if not GLOBAL.TheNet:IsDedicated() then
-    local _light_discount_for_selected = false
+    -- Decides which recipes light up in the menu and whether the build button works.
+    AddClassPostConstruct("components/builder_replica", function(self)
+        local orig_HasIngredients = self.HasIngredients
+        self.HasIngredients = function(self, recipe)
+            return WithLightDiscount(self.inst, recipe, function()
+                return orig_HasIngredients(self, recipe)
+            end)
+        end
+    end)
 
+    -- Draws the ingredients of one recipe.
     AddClassPostConstruct("widgets/redux/craftingmenu_ingredients", function(self)
         local orig_SetRecipe = self.SetRecipe
         self.SetRecipe = function(self, recipe)
-            local owner = self.owner
-            local is_light = recipe ~= nil and LIGHT_RECIPES_LOOKUP[recipe.name]
-            local has_skill = owner ~= nil
-                and owner.components ~= nil
-                and owner.components.skilltreeupdater ~= nil
-                and owner.components.skilltreeupdater:IsActivated("wilson_light_crafting")
-
-            _light_discount_for_selected = is_light and has_skill
-
-            -- Patch IngredientMod on the builder replica once. After this, every
-            -- call to builder:IngredientMod() returns 0.5 while a light recipe is
-            -- selected, covering both the displayed amount and the button check.
-            local builder_replica = owner ~= nil and owner.replica ~= nil and owner.replica.builder
-            if builder_replica and not builder_replica._wilson_light_mod_patched then
-                local orig_IngredientMod = builder_replica.IngredientMod
-                builder_replica.IngredientMod = function(self)
-                    if _light_discount_for_selected then return 0.5 end
-                    return orig_IngredientMod(self)
-                end
-                builder_replica._wilson_light_mod_patched = true
-            end
-
-            return orig_SetRecipe(self, recipe)
+            return WithLightDiscount(self.owner, recipe, function()
+                return orig_SetRecipe(self, recipe)
+            end)
         end
+        -- The constructor has already drawn the recipe, without the discount.
         if self.recipe ~= nil then
             self:SetRecipe(self.recipe)
         end

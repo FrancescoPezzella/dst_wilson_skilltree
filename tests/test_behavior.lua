@@ -55,6 +55,55 @@ local function new_torch()
     return apply_hooks(torch)
 end
 
+T["Efficient Illumination checks the real cost when building"] = function()
+    Recipe2("firepit", { Ingredient("log", 8) }, TECH.NONE)
+    local w = new_entity("wilson")
+    w.components.builder = {
+        HasIngredients = function() return AllRecipes.firepit.ingredients[1].amount end,
+        DoBuild = function(self, _, pt, rotation, skin) return self:HasIngredients("firepit"), pt, rotation, skin end,
+        BufferBuild = function(self) return self:HasIngredients("firepit") end,
+    }
+    w.components.skilltreeupdater = { IsActivated = function(_, id) return id == "wilson_light_crafting" end }
+    apply_hooks(w)
+    local builder = w.components.builder
+    assert_equal(builder:HasIngredients("firepit"), 4, "HasIngredients")
+    assert_equal(builder:BufferBuild("firepit"), 4, "BufferBuild")
+    local cost, pt, rotation, skin = builder:DoBuild("firepit", "point", nil, "skin")
+    assert_equal(cost, 4, "DoBuild")
+    assert_equal(pt, "point", "position")
+    assert_equal(rotation, nil, "rotation")
+    assert_equal(skin, "skin", "all arguments and results are passed on")
+    AllRecipes.firepit = nil
+end
+
+T["Efficient Illumination only discounts light recipes in the menu"] = function()
+    Recipe2("torch", { Ingredient("cutgrass", 5) }, TECH.NONE)
+    Recipe2("rope", { Ingredient("cutgrass", 3) }, TECH.NONE)
+    AllRecipes.torch.ingredients[1].atlas = "icons.xml" -- drawn from the halved copy too
+    local function Amount(name) return AllRecipes[name].ingredients[1].amount end
+    for _, case in ipairs({ { new_wilson("wilson_light_crafting"), 3 }, { new_wilson(), 5 } }) do
+        local owner, torch = case[1], case[2]
+        local replica = { inst = owner, HasIngredients = function(_, recipe) return Amount(recipe.name or recipe) end }
+        local menu = { owner = owner, SetRecipe = function(self, recipe)
+            self.drawn, self.icon = Amount(recipe.name), recipe.ingredients[1].atlas
+            self.rope = replica:HasIngredients("rope")
+        end }
+        hooks.class["components/builder_replica"][1](replica)
+        hooks.class["widgets/redux/craftingmenu_ingredients"][1](menu)
+
+        menu:SetRecipe(AllRecipes.torch)
+        assert_equal(menu.drawn, torch, "torch drawn")
+        assert_equal(menu.icon, "icons.xml", "icon")
+        assert_equal(menu.rope, 3, "rope while the torch is selected")
+        assert_equal(replica:HasIngredients("rope"), 3, "rope after selecting the torch")
+        menu:SetRecipe(AllRecipes.rope)
+        assert_equal(menu.drawn, 3, "rope drawn")
+        assert_equal(replica:HasIngredients(AllRecipes.torch), torch, "torch while the rope is selected")
+        assert_equal(Amount("torch"), 5, "recipe is restored")
+    end
+    AllRecipes.torch, AllRecipes.rope = nil, nil
+end
+
 T["Torch Toss only saves fuel on the ground"] = function()
     local torch = new_torch()
     local rate = torch.components.fueled.rate_modifiers.values
