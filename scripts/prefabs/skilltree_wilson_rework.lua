@@ -337,12 +337,6 @@ local function BuildSkillsData(SkillTreeFns)
         group        = "beard",
         tags         = { "beard", "beard1", "survivalist" },
         root         = true,
-        onactivate   = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
-        end,
-        ondeactivate = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
-        end,
     }
 
     skills.wilson_beard_shaved = {
@@ -364,11 +358,9 @@ local function BuildSkillsData(SkillTreeFns)
         tags               = { "beard", "beard1", "survivalist" },
         root               = true,
         onactivate         = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
             inst:DoTaskInTime(0, function() inst:PushEvent("wilson_beard_bits_changed") end)
         end,
         ondeactivate       = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
             if inst.components.combat then
                 inst.components.combat.externaldamagetakenmultipliers:RemoveModifier(inst, "wilson_beard_beast")
             end
@@ -409,13 +401,11 @@ local function BuildSkillsData(SkillTreeFns)
             if inst.components.beard then
                 inst.components.beard:UpdateBeardInventory()
             end
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
         end,
         ondeactivate = function(inst, fromload)
             if inst.components.beard then
                 inst.components.beard:UpdateBeardInventory()
             end
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
         end,
     }
 
@@ -426,12 +416,6 @@ local function BuildSkillsData(SkillTreeFns)
         pos                = { 123, 42 },
         group              = "beard",
         tags               = { "beard", "survivalist" },
-        onactivate         = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
-        end,
-        ondeactivate       = function(inst, fromload)
-            if not fromload then inst:PushEvent("wilson_beard_skill_changed") end
-        end,
     }
 
     --------------------------------------------------------------------------

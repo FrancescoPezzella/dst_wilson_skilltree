@@ -235,7 +235,6 @@ STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_7_TITLE = Transmute Rare II
 STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_DESC = Transform a Thick Fur into a Deerclops Eyeball.\nTransform a Deerclops Eyeball into 10 Down Feathers.\nTransform 2 Down Feathers into a Malbatross Feather.
 STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_8_TITLE = Transmute Boss I
 STRINGS.SKILLTREE.WILSON.WILSON_ALCHEMY_9_DESC = Transform 2 Butterfly Wings into Moon Moth Wings.\nTransform Glommer Wings into 2 Glommer Goop.\nTransform 2 Slurtle Slime into Milky Whites.
-STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LOCK_1_DESC = Learn 10 skills to unlock.
 STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC = The Cryptic Founder will reward your curiosity with the secrets of Lunar Transmutation. Offer Pure Brilliance to the Moon God through his portal (the Moon Dial) to fight against the darkness.
 STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_DESC = The Queen will reward your loyalty with the secrets of Shadow Transmutation. Give Pure Horror to the Shadow Queen through a Thulecite Medallion to temporarily satisfy her desire and call of the shadows.
 STRINGS.SKILLTREE.WILSON.WILSON_BEARD_1_LOCK_DESC = Unlock at least 3 Beard skills to access these.

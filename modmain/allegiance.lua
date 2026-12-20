@@ -23,7 +23,6 @@ AddTransmute("transmute_horrorfuel_from_nightmarefuel",
 AddTransmute("transmute_moonglass_charged_from_moonglass",
     { Ingredient("moonglass", 3) }, "wilson_allegiance_lunar", "moonglass_charged")
 
-STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LOCK_1_DESC = "Learn 10 skills to unlock."
 STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_DESC =
     "The Queen will reward your loyalty with the secrets of Shadow Transmutation. " ..
     "Give Pure Horror to the Shadow Queen through a Thulecite Medallion to temporarily satisfy her desire and call of the shadows."
