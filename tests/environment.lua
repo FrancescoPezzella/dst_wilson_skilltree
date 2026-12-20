@@ -68,6 +68,7 @@ TheGenericKV = { GetKV = function(_, k) return kv[k] end }
 
 -- Real vanilla strings.
 Load(read_vanilla("scripts/strings.lua"), "strings.lua")()
+Load(read_vanilla("scripts/stringutil.lua"), "stringutil.lua")() -- GetString
 
 package.preload["containers"] = function()
     return { params = { piggyback = { issidewidget = true, type = "pack", openlimit = 1,

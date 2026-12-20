@@ -13,7 +13,7 @@ STRINGS.SKILLTREE.PANELS.INCLINATION                          = ""
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_TITLE       = "Research Balance"
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_METER_DESC        =
     "Skills in the Alchemy tree lean Wilson toward Scientific mastery. " ..
-    "Skills in the Light, Beard, and Survival trees lean him toward Survival expertise."
+    "Skills in the Light and Beard trees lean him toward Survival expertise."
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_TITLE   = "Scientist"
 STRINGS.SKILLTREE.WILSON.WILSON_INCLINATION_SCIENTIST_DESC    =
     "Wilson's scientific rigor pays off! When crafting inventory items, " ..

@@ -49,6 +49,8 @@ local function SetShadowPouch()
     inst:AddTag("shadow_pouch")
     inst:AddTag("backpack") -- This makes it behave like other backpacks
     inst:AddTag("spoiler")  -- This makes food spoil quicker
+    -- Intended, a cool side effect: vanilla uses this tag for shadow creatures, so Gestalts flee from
+    -- a pouch on the ground.
     inst:AddTag("shadow")
 
     inst.entity:SetPristine()
@@ -78,6 +80,7 @@ local function SetShadowPouch()
 
     -- Backpack functionality
     inst.components.equippable:SetOnEquip(function(inst, owner)
+        -- Known: anim/shadow_pouch.zip has no "backpack" symbol, so the pouch isn't visible on the player's back.
         owner.AnimState:OverrideSymbol("swap_body", "shadow_pouch", "backpack")
         owner.AnimState:Show("BACKPACK")
         inst.components.container:Open(owner)

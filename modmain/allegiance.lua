@@ -23,13 +23,21 @@ AddTransmute("transmute_horrorfuel_from_nightmarefuel",
 AddTransmute("transmute_moonglass_charged_from_moonglass",
     { Ingredient("moonglass", 3) }, "wilson_allegiance_lunar", "moonglass_charged")
 
-STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LOCK_1_DESC = "Learn 10 skills to unlock."
 STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_SHADOW_DESC =
     "The Queen will reward your loyalty with the secrets of Shadow Transmutation. " ..
     "Give Pure Horror to the Shadow Queen through a Thulecite Medallion to temporarily satisfy her desire and call of the shadows."
 STRINGS.SKILLTREE.WILSON.WILSON_ALLEGIANCE_LUNAR_DESC  =
     "The Cryptic Founder will reward your curiosity with the secrets of Lunar Transmutation. " ..
     "Offer Pure Brilliance to the Moon God through his portal (the Moon Dial) to fight against the darkness."
+
+-- Spoken lines. GENERIC is Wilson's own speech; other characters fall back to it.
+local SPEECH = STRINGS.CHARACTERS.GENERIC
+SPEECH.ANNOUNCE_QUEEN_RESTLESS        = "The Queen grows restless again."
+SPEECH.ANNOUNCE_QUEEN_STILL_SATISFIED = "The Queen is still satisfied."
+SPEECH.ANNOUNCE_QUEEN_SATISFIED       = "The Queen is satisfied... for now."
+SPEECH.ANNOUNCE_MOON_CALLED           = "The Moon heeds my call."
+SPEECH.ANNOUNCE_MOON_REJECTED         = "The Moon God has rejected the offering."
+SPEECH.ANNOUNCE_MOON_ALREADY_FULL     = "The moon is already full."
 
 ----------------------------------------------------------------------------------
 -- Allegiance abilities
@@ -105,7 +113,7 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
     inst.components.rechargeable.onchargedfn = function()
         local owner = inst._peace_owner
         if RevokePeace(inst) and owner.components.talker then
-            owner.components.talker:Say("The Queen grows restless again.")
+            owner.components.talker:Say(GLOBAL.GetString(owner, "ANNOUNCE_QUEEN_RESTLESS"))
         end
     end
 
@@ -129,12 +137,8 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         if fuel_item.prefab ~= "horrorfuel" then return end
         if not giver or not giver:HasTag("player_shadow_aligned") then return end
 
-        if not inst.components.rechargeable:IsCharged() then
-            if giver.components.talker then
-                giver.components.talker:Say("The Queen is still satisfied.")
-            end
-            return
-        end
+        -- Using it while it is still active starts the full time over; the time left isn't added.
+        local was_active = IsActiveMedallion(inst)
 
         fuel_item:Remove()
         inst.components.rechargeable:Discharge(480)
@@ -145,7 +149,8 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         local fx = GLOBAL.SpawnPrefab("statue_transition_2")
         if fx then fx.Transform:SetPosition(x, y, z) end
         if giver.components.talker then
-            giver.components.talker:Say("The Queen is satisfied... for now.")
+            giver.components.talker:Say(GLOBAL.GetString(giver,
+                was_active and "ANNOUNCE_QUEEN_STILL_SATISFIED" or "ANNOUNCE_QUEEN_SATISFIED"))
         end
         return true
     end
@@ -174,16 +179,16 @@ AddPrefabPostInit("moondial", function(inst)
         end
 
         if giver.components.talker then
-            giver.components.talker:Say("The Moon heeds my call.")
+            giver.components.talker:Say(GLOBAL.GetString(giver, "ANNOUNCE_MOON_CALLED"))
         end
     end)
 
     inst.components.trader:SetOnRefuse(function(inst, giver, item)
         if not giver or not giver.components.talker then return end
         if item.prefab ~= "purebrilliance" then
-            giver.components.talker:Say("The Moon God has rejected the offering.")
+            giver.components.talker:Say(GLOBAL.GetString(giver, "ANNOUNCE_MOON_REJECTED"))
         elseif GLOBAL.TheWorld.state.moonphase == "full" then
-            giver.components.talker:Say("The moon is already full.")
+            giver.components.talker:Say(GLOBAL.GetString(giver, "ANNOUNCE_MOON_ALREADY_FULL"))
         end
     end)
 end)

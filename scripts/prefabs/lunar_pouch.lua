@@ -28,6 +28,9 @@ local function SetLunarPouch()
     inst:AddTag("nocool")    -- Ice still melts, thermal stones don't freeze, etc
     inst:AddTag("insulated") -- Hot food stays hot, thermal stones maintain better temp
 
+    -- waterproofer (from the component below) added to pristine state for optimization
+    inst:AddTag("waterproofer")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -51,8 +54,13 @@ local function SetLunarPouch()
 
     inst.components.equippable.equipslot = EQUIPSLOTS.BODY
 
+    -- Same as the Piggyback: keeps the pouch itself dry, but not the player. A wet item drains sanity.
+    inst:AddComponent("waterproofer")
+    inst.components.waterproofer:SetEffectiveness(0)
+
     -- Backpack functionality
     inst.components.equippable:SetOnEquip(function(inst, owner)
+        -- Known: anim/lunar_pouch.zip has no "backpack" symbol, so the pouch isn't visible on the player's back.
         owner.AnimState:OverrideSymbol("swap_body", "lunar_pouch", "backpack")
         owner.AnimState:Show("BACKPACK")
         inst.components.container:Open(owner)

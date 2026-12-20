@@ -55,6 +55,73 @@ local function new_torch()
     return apply_hooks(torch)
 end
 
+T["Efficient Illumination checks the real cost when building"] = function()
+    Recipe2("firepit", { Ingredient("log", 8) }, TECH.NONE)
+    local w = new_entity("wilson")
+    w.components.builder = {
+        HasIngredients = function() return AllRecipes.firepit.ingredients[1].amount end,
+        DoBuild = function(self, _, pt, rotation, skin) return self:HasIngredients("firepit"), pt, rotation, skin end,
+        BufferBuild = function(self) return self:HasIngredients("firepit") end,
+    }
+    w.components.skilltreeupdater = { IsActivated = function(_, id) return id == "wilson_light_crafting" end }
+    apply_hooks(w)
+    local builder = w.components.builder
+    assert_equal(builder:HasIngredients("firepit"), 4, "HasIngredients")
+    assert_equal(builder:BufferBuild("firepit"), 4, "BufferBuild")
+    local cost, pt, rotation, skin = builder:DoBuild("firepit", "point", nil, "skin")
+    assert_equal(cost, 4, "DoBuild")
+    assert_equal(pt, "point", "position")
+    assert_equal(rotation, nil, "rotation")
+    assert_equal(skin, "skin", "all arguments and results are passed on")
+    AllRecipes.firepit = nil
+end
+
+T["Efficient Illumination only discounts light recipes in the menu"] = function()
+    Recipe2("torch", { Ingredient("cutgrass", 5) }, TECH.NONE)
+    Recipe2("rope", { Ingredient("cutgrass", 3) }, TECH.NONE)
+    AllRecipes.torch.ingredients[1].atlas = "icons.xml" -- drawn from the halved copy too
+    local function Amount(name) return AllRecipes[name].ingredients[1].amount end
+    for _, case in ipairs({ { new_wilson("wilson_light_crafting"), 3 }, { new_wilson(), 5 } }) do
+        local owner, torch = case[1], case[2]
+        local replica = { inst = owner, HasIngredients = function(_, recipe) return Amount(recipe.name or recipe) end }
+        local menu = { owner = owner, SetRecipe = function(self, recipe)
+            self.drawn, self.icon = Amount(recipe.name), recipe.ingredients[1].atlas
+            self.rope = replica:HasIngredients("rope")
+        end }
+        hooks.class["components/builder_replica"][1](replica)
+        hooks.class["widgets/redux/craftingmenu_ingredients"][1](menu)
+
+        menu:SetRecipe(AllRecipes.torch)
+        assert_equal(menu.drawn, torch, "torch drawn")
+        assert_equal(menu.icon, "icons.xml", "icon")
+        assert_equal(menu.rope, 3, "rope while the torch is selected")
+        assert_equal(replica:HasIngredients("rope"), 3, "rope after selecting the torch")
+        menu:SetRecipe(AllRecipes.rope)
+        assert_equal(menu.drawn, 3, "rope drawn")
+        assert_equal(replica:HasIngredients(AllRecipes.torch), torch, "torch while the rope is selected")
+        assert_equal(Amount("torch"), 5, "recipe is restored")
+    end
+    AllRecipes.torch, AllRecipes.rope = nil, nil
+end
+
+T["Efficient Illumination restores the recipe after an error"] = function()
+    Recipe2("torch", { Ingredient("cutgrass", 5) }, TECH.NONE)
+    local broken = true
+    local replica = { inst = new_wilson("wilson_light_crafting"), HasIngredients = function()
+        if broken then error("menu error") end
+        return AllRecipes.torch.ingredients[1].amount
+    end }
+    hooks.class["components/builder_replica"][1](replica)
+    local ok, err = pcall(replica.HasIngredients, replica, "torch")
+    assert_equal(ok, false, "the error is passed on")
+    assert(tostring(err):find("menu error", 1, true), "original message is kept")
+    assert_equal(AllRecipes.torch.ingredients[1].amount, 5, "recipe after the error")
+    broken = false
+    assert_equal(replica:HasIngredients("torch"), 3, "discount still works")
+    assert_equal(AllRecipes.torch.ingredients[1].amount, 5, "recipe after the next call")
+    AllRecipes.torch = nil
+end
+
 T["Torch Toss only saves fuel on the ground"] = function()
     local torch = new_torch()
     local rate = torch.components.fueled.rate_modifiers.values
@@ -234,6 +301,38 @@ T["Thulecite Medallion still protects after loading"] = function()
     check_peace(w, false, false, "loaded without an active medallion")
 end
 
+T["Thulecite Medallion can be refilled while it is active"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local said
+    w.components.talker = { Say = function(_, line) said = line end }
+    w.Transform = { GetWorldPosition = function() return 0, 0, 0 end }
+    local medallion = new_medallion(w, false)
+    local time_left
+    medallion.components.rechargeable.Discharge = function(self, time) self.charged, time_left = false, time end
+    local function Refill(prefab)
+        local fuel, used = new_entity(prefab), false
+        fuel.Remove = function() used = true end
+        local accepted = medallion.components.fueled:TakeFuelItem(fuel, w)
+        assert_equal(accepted == true, used, "only accepted fuel is used up")
+        return used
+    end
+    local spawn = SpawnPrefab
+    SpawnPrefab = function() end
+
+    assert_equal(Refill("horrorfuel"), true, "first Pure Horror")
+    assert_equal(said, "The Queen is satisfied... for now.")
+    time_left = 1
+    assert_equal(Refill("horrorfuel"), true, "Pure Horror while active")
+    assert_equal(time_left, 480, "timer starts over")
+    assert_equal(said, "The Queen is still satisfied.")
+    check_peace(w, true, true, "after the refill")
+    assert_equal(Refill("nightmarefuel"), false, "other fuel")
+    expire(medallion)
+    check_peace(w, false, false, "expired after the refill")
+    SpawnPrefab = spawn
+end
+
 T["Thulecite Medallion in a backpack doesn't make the protection permanent"] = function()
     local w = new_wilson()
     w:AddTag("player_shadow_aligned")
@@ -284,6 +383,27 @@ T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
     end
     assert_equal(Perish(nil), nil, "item without a result")
     pouch:PushEvent("itemget", { item = new_entity("rocks") })
+end
+
+T["spoken lines come from STRINGS"] = function()
+    local source = read_mod("modmain/allegiance.lua")
+    assert(not source:find(':Say("', 1, true), "hardcoded line")
+    local count = 0
+    for key in source:gmatch('"(ANNOUNCE_[%w_]+)"') do
+        count = count + 1
+        for _, who in ipairs({ "wilson", "willow" }) do
+            local speaker = new_entity(who)
+            assert_equal(GetString(speaker, key), STRINGS.CHARACTERS.GENERIC[key], who .. " " .. key)
+        end
+        assert(STRINGS.CHARACTERS.GENERIC[key], "missing line: " .. key)
+    end
+    assert_equal(count, 6, "number of lines")
+end
+
+T["Lunar Pouch doesn't get wet"] = function()
+    local pouch = new_pouch("lunar_pouch")
+    assert(pouch.components.waterproofer, "waterproofer is missing")
+    assert_equal(pouch:HasTag("waterproofer"), true)
 end
 
 T["I Will Survive makes the Meat Effigy free"] = function()

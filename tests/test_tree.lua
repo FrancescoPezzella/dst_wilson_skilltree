@@ -64,6 +64,15 @@ T["recipes point to existing skills and have a description"] = function()
     end
 end
 
+T["recipes only use items that exist"] = function()
+    for name, r in pairs(AllRecipes) do
+        for _, ingredient in ipairs(r.ingredients) do
+            -- The game has a name for every item; a wrong prefab gives an empty icon and can't be crafted.
+            assert(STRINGS.NAMES[ingredient.type:upper()], name .. " needs unknown item " .. ingredient.type)
+        end
+    end
+end
+
 T["locks open at the right number of skills"] = function()
     local function IsOpen(lock, ...)
         local active = {}
