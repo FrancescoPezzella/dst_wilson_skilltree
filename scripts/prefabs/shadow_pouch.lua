@@ -80,6 +80,7 @@ local function SetShadowPouch()
 
     -- Backpack functionality
     inst.components.equippable:SetOnEquip(function(inst, owner)
+        -- Known: anim/shadow_pouch.zip has no "backpack" symbol, so the pouch isn't visible on the player's back.
         owner.AnimState:OverrideSymbol("swap_body", "shadow_pouch", "backpack")
         owner.AnimState:Show("BACKPACK")
         inst.components.container:Open(owner)
