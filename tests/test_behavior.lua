@@ -104,6 +104,24 @@ T["Efficient Illumination only discounts light recipes in the menu"] = function(
     AllRecipes.torch, AllRecipes.rope = nil, nil
 end
 
+T["Efficient Illumination restores the recipe after an error"] = function()
+    Recipe2("torch", { Ingredient("cutgrass", 5) }, TECH.NONE)
+    local broken = true
+    local replica = { inst = new_wilson("wilson_light_crafting"), HasIngredients = function()
+        if broken then error("menu error") end
+        return AllRecipes.torch.ingredients[1].amount
+    end }
+    hooks.class["components/builder_replica"][1](replica)
+    local ok, err = pcall(replica.HasIngredients, replica, "torch")
+    assert_equal(ok, false, "the error is passed on")
+    assert(tostring(err):find("menu error", 1, true), "original message is kept")
+    assert_equal(AllRecipes.torch.ingredients[1].amount, 5, "recipe after the error")
+    broken = false
+    assert_equal(replica:HasIngredients("torch"), 3, "discount still works")
+    assert_equal(AllRecipes.torch.ingredients[1].amount, 5, "recipe after the next call")
+    AllRecipes.torch = nil
+end
+
 T["Torch Toss only saves fuel on the ground"] = function()
     local torch = new_torch()
     local rate = torch.components.fueled.rate_modifiers.values

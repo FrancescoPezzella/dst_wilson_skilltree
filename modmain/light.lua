@@ -83,14 +83,21 @@ local function WithLightDiscount(inst, recipe, fn)
         halved[i] = GLOBAL.setmetatable({ amount = math.max(1, math.ceil(ing.amount * 0.5)) }, { __index = ing })
     end
 
-    local function Restore(...)
+    -- Also restores the recipe when fn fails, or the discount would stay on.
+    local function Restore(ok, ...)
         recipe.ingredients = orig_ingredients
         discounted_recipes[recname] = nil
+        if not ok then
+            GLOBAL.error(..., 0)
+        end
         return ...
     end
     recipe.ingredients = halved
     discounted_recipes[recname] = true
-    return Restore(fn())
+    -- The traceback is added here, so the log still shows where the error really happened.
+    return Restore(GLOBAL.xpcall(fn, function(err)
+        return GLOBAL.debug.traceback(GLOBAL.tostring(err), 2)
+    end))
 end
 
 local function WilsonLightRefuelBonus(inst, item, target)
