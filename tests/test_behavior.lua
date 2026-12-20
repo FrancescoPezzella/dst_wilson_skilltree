@@ -353,6 +353,21 @@ T["Shadow Pouch only turns Rot into Nightmare Fuel"] = function()
     pouch:PushEvent("itemget", { item = new_entity("rocks") })
 end
 
+T["spoken lines come from STRINGS"] = function()
+    local source = read_mod("modmain/allegiance.lua")
+    assert(not source:find(':Say("', 1, true), "hardcoded line")
+    local count = 0
+    for key in source:gmatch('GetString%(%w+, "([%w_]+)"%)') do
+        count = count + 1
+        for _, who in ipairs({ "wilson", "willow" }) do
+            local speaker = new_entity(who)
+            assert_equal(GetString(speaker, key), STRINGS.CHARACTERS.GENERIC[key], who .. " " .. key)
+        end
+        assert(STRINGS.CHARACTERS.GENERIC[key], "missing line: " .. key)
+    end
+    assert_equal(count, 6, "number of lines")
+end
+
 T["Lunar Pouch doesn't get wet"] = function()
     local pouch = new_pouch("lunar_pouch")
     assert(pouch.components.waterproofer, "waterproofer is missing")
