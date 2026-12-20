@@ -137,12 +137,8 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         if fuel_item.prefab ~= "horrorfuel" then return end
         if not giver or not giver:HasTag("player_shadow_aligned") then return end
 
-        if not inst.components.rechargeable:IsCharged() then
-            if giver.components.talker then
-                giver.components.talker:Say(GLOBAL.GetString(giver, "ANNOUNCE_QUEEN_STILL_SATISFIED"))
-            end
-            return
-        end
+        -- Using it while it is still active starts the full time over; the time left isn't added.
+        local was_active = IsActiveMedallion(inst)
 
         fuel_item:Remove()
         inst.components.rechargeable:Discharge(480)
@@ -153,7 +149,8 @@ AddPrefabPostInit("nightmare_timepiece", function(inst)
         local fx = GLOBAL.SpawnPrefab("statue_transition_2")
         if fx then fx.Transform:SetPosition(x, y, z) end
         if giver.components.talker then
-            giver.components.talker:Say(GLOBAL.GetString(giver, "ANNOUNCE_QUEEN_SATISFIED"))
+            giver.components.talker:Say(GLOBAL.GetString(giver,
+                was_active and "ANNOUNCE_QUEEN_STILL_SATISFIED" or "ANNOUNCE_QUEEN_SATISFIED"))
         end
         return true
     end

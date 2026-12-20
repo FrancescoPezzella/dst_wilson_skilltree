@@ -301,6 +301,38 @@ T["Thulecite Medallion still protects after loading"] = function()
     check_peace(w, false, false, "loaded without an active medallion")
 end
 
+T["Thulecite Medallion can be refilled while it is active"] = function()
+    local w = new_wilson()
+    w:AddTag("player_shadow_aligned")
+    local said
+    w.components.talker = { Say = function(_, line) said = line end }
+    w.Transform = { GetWorldPosition = function() return 0, 0, 0 end }
+    local medallion = new_medallion(w, false)
+    local time_left
+    medallion.components.rechargeable.Discharge = function(self, time) self.charged, time_left = false, time end
+    local function Refill(prefab)
+        local fuel, used = new_entity(prefab), false
+        fuel.Remove = function() used = true end
+        local accepted = medallion.components.fueled:TakeFuelItem(fuel, w)
+        assert_equal(accepted == true, used, "only accepted fuel is used up")
+        return used
+    end
+    local spawn = SpawnPrefab
+    SpawnPrefab = function() end
+
+    assert_equal(Refill("horrorfuel"), true, "first Pure Horror")
+    assert_equal(said, "The Queen is satisfied... for now.")
+    time_left = 1
+    assert_equal(Refill("horrorfuel"), true, "Pure Horror while active")
+    assert_equal(time_left, 480, "timer starts over")
+    assert_equal(said, "The Queen is still satisfied.")
+    check_peace(w, true, true, "after the refill")
+    assert_equal(Refill("nightmarefuel"), false, "other fuel")
+    expire(medallion)
+    check_peace(w, false, false, "expired after the refill")
+    SpawnPrefab = spawn
+end
+
 T["Thulecite Medallion in a backpack doesn't make the protection permanent"] = function()
     local w = new_wilson()
     w:AddTag("player_shadow_aligned")
@@ -357,7 +389,7 @@ T["spoken lines come from STRINGS"] = function()
     local source = read_mod("modmain/allegiance.lua")
     assert(not source:find(':Say("', 1, true), "hardcoded line")
     local count = 0
-    for key in source:gmatch('GetString%(%w+, "([%w_]+)"%)') do
+    for key in source:gmatch('"(ANNOUNCE_[%w_]+)"') do
         count = count + 1
         for _, who in ipairs({ "wilson", "willow" }) do
             local speaker = new_entity(who)
