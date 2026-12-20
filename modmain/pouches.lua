@@ -53,7 +53,7 @@ AddRecipe2("shadow_pouch",
 GLOBAL.STRINGS.NAMES.LUNAR_POUCH       = "Lunar Pouch"
 GLOBAL.STRINGS.RECIPE_DESC.LUNAR_POUCH = "A celestial pouch blessed by the moon."
 AddRecipe2("lunar_pouch",
-    { Ingredient("purebrilliance", 2), Ingredient("moonrock", 4), Ingredient("nitre", 2) },
+    { Ingredient("purebrilliance", 2), Ingredient("moonrocknugget", 4), Ingredient("nitre", 2) },
     GLOBAL.TECH.NONE,
     {
         builder_tag = "lunar_pouch_crafter",

@@ -77,7 +77,7 @@ transmute_moonglass_charged_from_moonglass
 shadow_pouch
 lunar_pouch
 # Recipes
-lunar_pouch <- 2xpurebrilliance+4xmoonrock+2xnitre | atlas=images/inventoryimages/lunar_pouch_smol.xml builder_tag=lunar_pouch_crafter image=lunar_pouch_smol.tex tech=NONE
+lunar_pouch <- 2xpurebrilliance+4xmoonrocknugget+2xnitre | atlas=images/inventoryimages/lunar_pouch_smol.xml builder_tag=lunar_pouch_crafter image=lunar_pouch_smol.tex tech=NONE
 shadow_pouch <- 2xhorrorfuel+1xlivinglog+2xnitre | atlas=images/inventoryimages/shadow_pouch_smol.xml builder_tag=shadow_pouch_crafter image=shadow_pouch_smol.tex tech=NONE
 transmute_beardhair <- 2xbeefalowool | builder_skill=wilson_alchemy_disabled description=transmute_beardhair image=beardhair.tex product=beardhair tech=NONE
 transmute_bearger_fur_to_deerclops_eyeball <- 1xbearger_fur | builder_skill=wilson_alchemy_8 description=transmute_bearger_fur_to_deerclops_eyeball image=deerclops_eyeball.tex product=deerclops_eyeball tech=NONE
